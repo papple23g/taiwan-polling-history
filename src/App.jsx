@@ -8,6 +8,8 @@ import { InstitutionFilter } from './InstitutionFilter.jsx';
 import { loadDataset } from './load-data.mjs';
 import { defaultView, readView, validateView, writeViewHistory } from './view-state.mjs';
 import { Comparison } from './Comparison.jsx';
+import { ComparisonFilters } from './ComparisonFilters.jsx';
+import { comparisonElections, comparisonMinimum } from './comparison-scope.mjs';
 import { ErrorDirection } from './ErrorDirection.jsx';
 import { InformationDialog } from './InformationDialog.jsx';
 import { Inspector } from './Inspector.jsx';
@@ -30,13 +32,22 @@ const EMPTY = { version: '—', updatedAt: '—', elections: [], institutions: [
 const NO_ROWS = [];
 const shortTitle = e => !e ? '歷史民調資料' : e.id.endsWith('president') ? e.year + ' 總統選舉' : e.year + ' ' + e.region + '長選舉';
 
+function scrollRowIntoContainer(container, row) {
+  const bounds = container.getBoundingClientRect();
+  const header = container.querySelector('thead');
+  const top = Math.max(bounds.top, header?.getBoundingClientRect().bottom || bounds.top);
+  const rect = row.getBoundingClientRect();
+  if (rect.top < top) container.scrollTop += rect.top - top;
+  else if (rect.bottom > bounds.bottom) container.scrollTop += rect.bottom - bounds.bottom;
+}
+
 export function App() {
   const [data, setData] = useState(EMPTY);
   const [phase, setPhase] = useState('loading');
   const [loadError, setLoadError] = useState('');
   const [view, setView] = useState(() => defaultView(EMPTY));
   const viewRef = useRef(view);
-  const { electionId, mode, within30Days, minimumFiveElections, pollView, showNormalized, showTrajectory, chartMode, directionKind, query, brandIds, sort, selection } = view;
+  const { electionId, mode, within30Days, minimumFiveElections, comparisonYears, comparisonRegion, pollView, showNormalized, showTrajectory, chartMode, directionKind, query, brandIds, sort, selection } = view;
   const selectedId = selection?.kind === 'poll' ? selection.pollId : '';
   const officialSelected = selection?.kind === 'official';
   const [chartFocusRequest, setChartFocusRequest] = useState(null);
@@ -156,8 +167,19 @@ export function App() {
   const rows = useMemo(() => filterAndSortRows(filterPublisherRows(baseRows, brandIds, institutions), { query, sortKey: sort.key, direction: sort.direction }), [baseRows, brandIds, institutions, query, sort]);
   const officialResult = useMemo(() => interimElection || (election?.phase !== 'pre_result' && election?.result?.status === 'verified')
     ? officialResultSummary(interimElection || election) : null, [election, interimElection]);
-  const comparisonStatistics = useMemo(() => compareInstitutionBrands(data, { within30Days }), [data, within30Days]);
-  const comparison = useMemo(() => filterComparisonBrands(comparisonStatistics, { minimumFiveElections }), [comparisonStatistics, minimumFiveElections]);
+  const comparisonScope = useMemo(() => comparisonElections(data.elections, { years: comparisonYears, region: comparisonRegion }), [data, comparisonYears, comparisonRegion]);
+  // Brand statistics take hundreds of milliseconds, so each scope and date window is computed once, only where shown.
+  const statisticsCache = useMemo(() => new Map(), [data]);
+  const brandStatistics = (scopeKey, elections) => {
+    const key = JSON.stringify([scopeKey, within30Days]);
+    if (!statisticsCache.has(key)) statisticsCache.set(key, compareInstitutionBrands(scopeKey ? { ...data, elections } : data, { within30Days }));
+    return statisticsCache.get(key);
+  };
+  const scopeKey = comparisonYears || comparisonRegion ? JSON.stringify([comparisonYears, comparisonRegion]) : '';
+  const scopedStatistics = phase === 'ready' && mode === 'comparison' ? brandStatistics(scopeKey, comparisonScope) : null;
+  const directionStatistics = phase === 'ready' && mode === 'direction' ? brandStatistics('') : null;
+  const minimumElections = comparisonMinimum(comparisonScope.length);
+  const comparison = useMemo(() => scopedStatistics && filterComparisonBrands(scopedStatistics, { minimumFiveElections, minimum: minimumElections }), [scopedStatistics, minimumFiveElections, minimumElections]);
   const fullChartModel = useMemo(() => makeChartModel(election, rows, selectedId, chartMode), [election, rows, selectedId, chartMode]);
   const playbackFullModel = useMemo(() => makeChartModel(election, rows, '', chartMode), [election, rows, chartMode]);
   const playbackBaseModel = useMemo(() => playbackChartModel(playbackFullModel, NO_ROWS, false, ''), [playbackFullModel]);
@@ -227,7 +249,7 @@ export function App() {
     const trackGesture = event => { if (gesture && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >= 6) gesture.moved = true; };
     const cancelFromBackground = event => {
       if (gesture?.moved || mode !== 'single' || !selection || !(event.target instanceof Element)) return;
-      if (event.target.closest('button, a, input, select, textarea, label, summary, [role="button"], [role="separator"], [role="dialog"], [contenteditable="true"], [data-poll-id], .official-result-row, .chart-section, .detail, .detail-empty, .official-result, .inspector-heading h2, .inspector-heading p, dialog')) return;
+      if (event.target.closest('button, a, input, select, textarea, label, summary, [role="button"], [role="separator"], [role="dialog"], [contenteditable="true"], [data-poll-id], .poll-extra-shares-row, .official-result-row, .official-all-candidates-row, .chart-section, .detail, .detail-empty, .official-result, .inspector-heading h2, .inspector-heading p, dialog')) return;
       clearSelection();
     };
     document.addEventListener('pointerdown', startGesture, true);
@@ -236,8 +258,21 @@ export function App() {
     return () => { document.removeEventListener('pointerdown', startGesture, true); document.removeEventListener('pointermove', trackGesture, true); document.removeEventListener('click', cancelFromBackground); };
   }, [mode, selection]);
 
+  // A newly opened page starts at the top; history traversal keeps the browser's own position.
+  function scrollToPageStart(pollId = '') {
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      workspace.current?.scrollTo(0, 0);
+      const container = tableScroll.current;
+      if (!container) return;
+      container.scrollTop = 0;
+      const row = pollId && container.querySelector(`[data-poll-id="${CSS.escape(pollId)}"]`);
+      if (row && container.scrollHeight > container.clientHeight) scrollRowIntoContainer(container, row);
+    });
+  }
   function handleElection(id, pollId = '', { revealNavigation = true } = {}) {
     playback.close();
+    if (id !== electionId || mode !== 'single' || pollId) scrollToPageStart(pollId);
     const nextElection = data.elections.find(item => item.id === id);
     const nextPreResult = nextElection?.phase === 'pre_result';
     if (revealNavigation && nextElection && !nextElection.id.endsWith('president')) setExpandedNavYears(current => new Set([...current, nextElection.year]));
@@ -250,7 +285,8 @@ export function App() {
   }
   function handleMode(value) {
     playback.close();
-    updateView({ mode: value, ...(['comparison', 'direction'].includes(value) && mode !== value ? { within30Days: true, minimumFiveElections: true, directionKind: 'three', selection: null } : {}) });
+    if (value !== mode) scrollToPageStart();
+    updateView({ mode: value, ...(['comparison', 'direction'].includes(value) && mode !== value ? { within30Days: true, minimumFiveElections: true, comparisonYears: null, comparisonRegion: '', directionKind: 'three', selection: null } : {}) });
     setMobileNav(false); setInspectorOpen(false);
     if (mobileNav) requestAnimationFrame(() => document.getElementById('main-content')?.focus());
   }
@@ -260,12 +296,7 @@ export function App() {
       const container = tableScroll.current;
       const row = container?.querySelector(selector);
       if (!row || !matchesSelection(viewRef.current.selection)) return;
-      const bounds = container.getBoundingClientRect();
-      const header = container.querySelector('thead');
-      const top = Math.max(bounds.top, header?.getBoundingClientRect().bottom || bounds.top);
-      const rect = row.getBoundingClientRect();
-      if (rect.top < top) container.scrollTop += rect.top - top;
-      else if (rect.bottom > bounds.bottom) container.scrollTop += rect.bottom - bounds.bottom;
+      scrollRowIntoContainer(container, row);
     });
   }
   function handleSelect(id, fromTable = false, { openDetails = false } = {}) {
@@ -355,7 +386,7 @@ export function App() {
           }}>查看 {latestTaipei.year} 臺北市長{latestTaipei.phase === 'completed' ? '結果' : '開票'}</a>}
         </div>
         {phase === 'loading' ? <div className="page-state" role="status"><h3>正在讀取民調資料</h3><p>每筆附來源與調查資訊。</p></div> : phase === 'error' ? <div className="page-state error-state" role="alert"><WarningCircle size={32} /><h3>資料暫時無法載入</h3><p>{loadError}</p><button type="button" className="button primary" onClick={reload}>重新讀取</button></div> : <>
-          {mode === 'direction' ? <ErrorDirection data={data} comparison={comparisonStatistics} kind={directionKind} within30Days={within30Days} onKindChange={value => updateView({ directionKind: value })} onWithin30DaysChange={setWithin30Days} onOpenElection={handleElection} /> : mode === 'comparison' ? <><div className="comparison-window" role="group" aria-label="跨場比較篩選"><label><input type="checkbox" checked={within30Days} onChange={e => setWithin30Days(e.target.checked)} />選前30天</label><label><input type="checkbox" checked={minimumFiveElections} onChange={e => updateView({ minimumFiveElections: e.target.checked })} />採計至少 5 場</label></div><Comparison data={data} comparison={comparison} onOpenElection={handleElection} /></> : <>
+          {mode === 'direction' ? <ErrorDirection data={data} comparison={directionStatistics} kind={directionKind} within30Days={within30Days} onKindChange={value => updateView({ directionKind: value })} onWithin30DaysChange={setWithin30Days} onOpenElection={handleElection} /> : mode === 'comparison' ? <><ComparisonFilters elections={data.elections} years={comparisonYears} region={comparisonRegion} within30Days={within30Days} minimumFiveElections={minimumFiveElections} minimum={minimumElections} scopeCount={comparisonScope.length} shownCount={comparison.rows.length} totalCount={scopedStatistics.rows.length} onScopeChange={scope => updateView({ comparisonYears: scope.years, comparisonRegion: scope.region })} onWithin30DaysChange={setWithin30Days} onMinimumChange={value => updateView({ minimumFiveElections: value })} /><Comparison data={data} comparison={comparison} onOpenElection={handleElection} onShowAll={comparison.rows.length < scopedStatistics.rows.length ? () => updateView({ minimumFiveElections: false }) : null} /></> : <>
             <div className="single-analysis-grid">
             <aside className="chart-filters" aria-label="單場民調篩選">
               <div className="segmented poll-scope-toggle" role="group" aria-label="單場民調範圍"><button type="button" aria-pressed={pollView === 'closing'} onClick={() => setPollView('closing')}>封關</button><button type="button" aria-pressed={pollView === 'history'} onClick={() => setPollView('history')}>歷史</button></div>

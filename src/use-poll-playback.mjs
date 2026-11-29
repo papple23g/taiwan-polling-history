@@ -20,7 +20,7 @@ export function usePollPlayback(timeline, scopeKey) {
           ready: changed ? false : current.ready, seekVersion: current.seekVersion + (changed ? 1 : 0) };
       }
       if (current.position === null) return { ...current, position: timeline.start,
-        playing: !changed && current.playing && timeline.end > timeline.start,
+        playing: current.playing && timeline.end > timeline.start,
         ready: changed ? false : current.ready, seekVersion: current.seekVersion + (changed ? 1 : 0) };
       const next = clamp(current.position, timeline.start, timeline.end);
       return changed || next !== current.position ? { ...current, position: next, playing: false,

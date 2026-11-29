@@ -1,5 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Hand, MouseSimple } from '@phosphor-icons/react';
+import { useCursorTooltip } from './ChartTooltip.jsx';
 import { publisherShortLabel } from './chart-model.mjs';
 import { ternaryWeights, touchViewport, zoomTernary } from './chart-viewport.mjs';
 import { DIRECTION_PARTIES, DIRECTION_REGIONS, formatDirectionError, projectDirectionPosition, visibleDirectionPosition } from './error-direction.mjs';
@@ -29,7 +30,7 @@ function pointerSample(pointers) {
 
 export function DirectionChart({ kind, rows, limit, onOpenBrand }) {
   const plot = useRef(null);
-  const tooltip = useRef(null);
+  const { controls: cursorTooltip, tooltip: floatingTooltip } = useCursorTooltip(plot);
   const viewportRef = useRef(initialView(kind));
   const gesture = useRef(null);
   const pointers = useRef(new Map());
@@ -47,7 +48,7 @@ export function DirectionChart({ kind, rows, limit, onOpenBrand }) {
   const visibleRef = useRef(visible);
   visibleRef.current = visible;
   const updateViewport = value => { viewportRef.current = value; setViewportState(value); };
-  const clearHover = () => { lastPoint.current = null; setHover(null); };
+  const clearHover = () => { lastPoint.current = null; setHover(null); cursorTooltip.clear(); };
 
   const nearestPoint = (x, y, radius = 22) => {
     const bounds = plot.current?.getBoundingClientRect();
@@ -73,20 +74,24 @@ export function DirectionChart({ kind, rows, limit, onOpenBrand }) {
     const maximum = Math.max(...values);
     return values.filter(value => Math.abs(value - maximum) < 1e-9).length === 1 ? ['white', 'green', 'blue'][values.indexOf(maximum)] : null;
   };
-  const showHover = (x, y, radius = 9) => {
-    const bounds = plot.current?.getBoundingClientRect();
-    if (!bounds) return;
-    const point = nearestPoint(x, y, radius);
-    lastPoint.current = point?.row.institutionId || null;
-    const region = point ? null : regionAt(x, y);
-    setHover(point || region ? { row: point?.row || null, region, x: x - bounds.left, y: y - bounds.top } : null);
+  const tooltipItem = (row, region) => row
+    ? { title: row.brand, date: `採計 ${row.points.length} 場`,
+      lines: parties.map(party => `${party.short} ${formatDirectionError(row.errors[party.id])} 百分點`) }
+    : { title: `${DIRECTION_PARTIES.find(party => party.id === region).short}相對高估最多區`, lines: [] };
+  const openHover = (row, region, anchor) => {
+    const key = row ? `point:${row.institutionId}` : `region:${region}`;
+    const shown = cursorTooltip.show(key, anchor, () => tooltipItem(row, region), { onDismiss: () => setHover(null) });
+    setHover(shown ? { row, region } : null);
   };
-  useLayoutEffect(() => {
-    if (!hover || !tooltip.current || !plot.current) return;
-    const bounds = plot.current.getBoundingClientRect(), label = tooltip.current.getBoundingClientRect();
-    tooltip.current.style.left = `${clamp(hover.x + 12, 8, Math.max(8, bounds.width - label.width - 8))}px`;
-    tooltip.current.style.top = `${clamp(hover.y - label.height - 12, 8, Math.max(8, bounds.height - label.height - 8))}px`;
-  }, [hover]);
+  const showHover = (event, radius = 22) => {
+    const point = nearestPoint(event.clientX, event.clientY, radius);
+    // Same as the poll charts: moving toward an open point tooltip keeps it.
+    if (!point && event.type === 'pointermove' && hover?.row && cursorTooltip.retain(event)) return;
+    lastPoint.current = point?.row.institutionId || null;
+    const region = point ? null : regionAt(event.clientX, event.clientY);
+    if (point || region) openHover(point?.row || null, region, event);
+    else clearHover();
+  };
 
   useEffect(() => {
     const element = plot.current;
@@ -125,7 +130,18 @@ export function DirectionChart({ kind, rows, limit, onOpenBrand }) {
     };
     const dismiss = event => { if (!element.contains(event.target)) clearHover(); };
     const resize = () => { clearHover(); pointers.current.clear(); gesture.current = null; };
+    let claimedTouch = false;
+    const touchStart = event => {
+      if (kind !== 'three') return;
+      if (event.touches.length === event.changedTouches.length) claimedTouch = false;
+      const bounds = element.getBoundingClientRect();
+      claimedTouch ||= [...event.changedTouches].some(touch => ternaryWeights(bounds, touch.clientX, touch.clientY) || nearestPoint(touch.clientX, touch.clientY));
+      if (claimedTouch && event.touches.length > 1 && event.cancelable) event.preventDefault();
+    };
+    const touchMove = event => { if (claimedTouch && event.cancelable) event.preventDefault(); };
     element.addEventListener('wheel', wheel, { passive: false });
+    element.addEventListener('touchstart', touchStart, { passive: false });
+    element.addEventListener('touchmove', touchMove, { passive: false });
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', end, true);
     window.addEventListener('pointercancel', end, true);
@@ -133,6 +149,8 @@ export function DirectionChart({ kind, rows, limit, onOpenBrand }) {
     document.addEventListener('pointerdown', dismiss, true);
     return () => {
       element.removeEventListener('wheel', wheel);
+      element.removeEventListener('touchstart', touchStart);
+      element.removeEventListener('touchmove', touchMove);
       window.removeEventListener('pointermove', move, true);
       window.removeEventListener('pointerup', end, true);
       window.removeEventListener('pointercancel', end, true);
@@ -153,32 +171,40 @@ export function DirectionChart({ kind, rows, limit, onOpenBrand }) {
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     gesture.current = { bounds, start: pointerSample(pointers.current), viewport: viewportRef.current,
       moved: pointers.current.size > 1 || Boolean(gesture.current?.moved) };
+    // Keep lastPoint so the following click resolves overlapping dots the same way as the hover did.
     setHover(null);
+    cursorTooltip.clear();
   };
   const click = event => {
+    if (!event.detail) return;
     if (suppressClick.current || event.detail > 1) {
       event.preventDefault(); event.stopPropagation(); suppressClick.current = false; return;
     }
-    if (!event.detail) return;
     const hit = nearestPoint(event.clientX, event.clientY);
     if (hit) { event.preventDefault(); event.stopPropagation(); onOpenBrand(hit.row.institutionId); }
     else if (event.target.closest('.direction-dot')) { event.preventDefault(); event.stopPropagation(); }
-    else if (pointerType.current === 'touch') showHover(event.clientX, event.clientY, 22);
+    else if (pointerType.current === 'touch') showHover(event);
   };
   const reset = event => { event.preventDefault(); event.stopPropagation(); clearHover(); updateViewport(initialView(kind)); };
   const pointButtons = visible.map(({ row, position }) => <button key={row.institutionId} type="button"
     className={'direction-dot' + (hover?.row?.institutionId === row.institutionId ? ' is-hover' : '')}
     style={{ left: `${position.x}%`, top: `${position.y}%` }}
     aria-label={`${row.brand}，採計 ${row.points.length} 場，${parties.map(party => `${party.short} ${formatDirectionError(row.errors[party.id])}`).join('、')} 百分點`}
-    onFocus={() => { const bounds = plot.current.getBoundingClientRect(); lastPoint.current = row.institutionId; setHover({ row, region: null, x: position.x * bounds.width / 100, y: position.y * bounds.height / 100 }); }}
+    onFocus={event => {
+      const button = event.currentTarget;
+      if (!button.matches(':focus-visible')) return;
+      // Focusing may scroll the dot into view, and scrolling dismisses tooltips; show it after that.
+      requestAnimationFrame(() => {
+        if (document.activeElement !== button) return;
+        const box = button.getBoundingClientRect();
+        lastPoint.current = row.institutionId;
+        openHover(row, null, { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 });
+      });
+    }}
     onBlur={clearHover} onClick={() => onOpenBrand(row.institutionId)}><span>{publisherShortLabel(row.brand)}</span></button>);
   const interactions = { ref: plot, onPointerDown: start, onClickCapture: click, onDoubleClick: reset,
-    onPointerMove: event => { if (event.pointerType === 'mouse' && !event.buttons && !gesture.current) showHover(event.clientX, event.clientY); },
-    onPointerLeave: event => { if (event.pointerType === 'mouse' && !gesture.current) clearHover(); } };
-  const hoverLabel = hover && <div className="chart-tooltip direction-tooltip" ref={tooltip} role="tooltip">
-    {hover.row ? <><strong>{hover.row.brand}</strong><span>採計 {hover.row.points.length} 場</span>{parties.map(party => <span key={party.id}>{party.short} {formatDirectionError(hover.row.errors[party.id])} 百分點</span>)}</>
-      : <strong>{DIRECTION_PARTIES.find(party => party.id === hover.region)?.short}相對高估最多區</strong>}
-  </div>;
+    onPointerMove: event => { if (event.pointerType === 'mouse' && !event.buttons && !gesture.current) showHover(event); },
+    onPointerLeave: event => { if (event.pointerType === 'mouse' && !gesture.current && !cursorTooltip.retain(event)) clearHover(); } };
   const project = ([x, y]) => projectDirectionPosition({ x, y }, viewport);
   const pointString = points => points.map(point => { const value = project(point); return `${value.x},${value.y}`; }).join(' ');
   const linePath = zeroLines.map(([start, end]) => { const a = project(start), b = project(end); return `M ${a.x} ${a.y} L ${b.x} ${b.y}`; }).join(' ');
@@ -189,8 +215,9 @@ export function DirectionChart({ kind, rows, limit, onOpenBrand }) {
     <div className="direction-gesture-hint"><span className="direction-mouse-hint"><MouseSimple size={14} aria-hidden="true" />滾輪放大／縮小</span><span className="direction-touch-hint"><Hand size={14} aria-hidden="true" />雙指縮放</span><span>拖曳平移 · 雙擊還原</span></div>
     {kind === 'three' ? <div className="direction-chart-wrap three"><PartyLabel party={parties[2]} index={2} className="top" /><div className="direction-plot triangle" {...interactions}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id={clipId}><polygon points="0,100 100,100 50,0" /></clipPath></defs><polygon points="0,100 100,100 50,0" fill="#fff" /><g clipPath={`url(#${clipId})`}>{DIRECTION_REGIONS.map(region => <polygon key={region.id} className={'direction-region' + (hover?.region === region.id ? ' is-active' : '')} points={pointString(region.points)} fill={DIRECTION_PARTIES.find(party => party.id === region.id).color} stroke="#fff" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}<path className="direction-zero-lines" d={linePath} fill="none" stroke="#aab9c8" strokeDasharray="1 1" strokeWidth="0.3" /><circle className="direction-zero-lines" cx={center.x} cy={center.y} r="0.9" fill="#263e58" /></g><polygon className="direction-zero-lines" points="0,100 100,100 50,0" fill="none" stroke="#aab9c8" strokeWidth="0.35" /></svg>
-      {pointButtons}{hoverLabel}</div><div className="direction-corners"><PartyLabel party={parties[0]} index={0} /><PartyLabel party={parties[1]} index={1} /></div></div>
-      : <div className="direction-chart-wrap two"><div className="direction-plot strip" {...interactions}><div className={'direction-strip-region green' + (hover?.region === 'green' ? ' is-active' : '')} aria-hidden="true" style={{ width: `${clamp(zero, 0, 100)}%` }} /><div className={'direction-strip-region blue' + (hover?.region === 'blue' ? ' is-active' : '')} aria-hidden="true" style={{ width: `${100 - clamp(zero, 0, 100)}%` }} /><div className="direction-strip-line" />{zero >= 0 && zero <= 100 && <><div className="direction-zero" style={{ left: `${zero}%` }} /><span className="direction-zero-label" style={{ left: `${zero}%` }}>0</span></>}{pointButtons}{hoverLabel}</div><div className="direction-corners"><PartyLabel party={parties[0]} index={0} /><PartyLabel party={parties[1]} index={1} /></div><div className="direction-axis-labels"><span>相對高估民進黨</span><span>相對高估國民黨</span></div><div className="direction-axis-labels"><span>{axisNumber((viewport.x[0] / 50 - 1) * limit)}</span><span>國民黨誤差（百分點）</span><span>{axisNumber((viewport.x[1] / 50 - 1) * limit)}</span></div></div>}
+      {pointButtons}</div><div className="direction-corners"><PartyLabel party={parties[0]} index={0} /><PartyLabel party={parties[1]} index={1} /></div></div>
+      : <div className="direction-chart-wrap two"><div className="direction-plot strip" {...interactions}><div className={'direction-strip-region green' + (hover?.region === 'green' ? ' is-active' : '')} aria-hidden="true" style={{ width: `${clamp(zero, 0, 100)}%` }} /><div className={'direction-strip-region blue' + (hover?.region === 'blue' ? ' is-active' : '')} aria-hidden="true" style={{ width: `${100 - clamp(zero, 0, 100)}%` }} /><div className="direction-strip-line" />{zero >= 0 && zero <= 100 && <><div className="direction-zero" style={{ left: `${zero}%` }} /><span className="direction-zero-label" style={{ left: `${zero}%` }}>0</span></>}{pointButtons}</div><div className="direction-corners"><PartyLabel party={parties[0]} index={0} /><PartyLabel party={parties[1]} index={1} /></div><div className="direction-axis-labels"><span style={{ visibility: zero > 0 ? 'visible' : 'hidden' }}>相對高估民進黨</span><span style={{ visibility: zero < 100 ? 'visible' : 'hidden' }}>相對高估國民黨</span></div><div className="direction-axis-labels"><span>{axisNumber((viewport.x[0] / 50 - 1) * limit)}</span><span>國民黨誤差（百分點）</span><span>{axisNumber((viewport.x[1] / 50 - 1) * limit)}</span></div></div>}
     <p className="direction-chart-note">{kind === 'three' ? `背景顏色表示相對高估最多的政黨，交界為誤差相同。虛線為各黨零誤差線；完整視野的中心為零，每個頂點代表該黨 +${2 * limit}、其餘兩黨各 −${limit} 百分點。` : '背景顏色表示相對高估的政黨；兩人正規化誤差大小相等、方向相反。'}</p>
+    {floatingTooltip}
   </>;
 }

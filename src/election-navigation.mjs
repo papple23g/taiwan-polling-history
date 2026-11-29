@@ -9,6 +9,10 @@ const presidential = election => election.id.endsWith('president');
 const yearOf = election => Number(election.year) || Number(election.date?.slice(0, 4)) || 0;
 const regionRank = election => regionRanks.get(election.region?.replaceAll('台', '臺')) ?? localRegionOrder.length;
 
+export function sortRegionsForDisplay(regions = []) {
+  return [...regions].sort((left, right) => regionRank({ region: left }) - regionRank({ region: right }));
+}
+
 export function sortElectionsForDisplay(elections = []) {
   return [...elections].sort((left, right) => yearOf(right) - yearOf(left)
     || Number(presidential(right)) - Number(presidential(left))

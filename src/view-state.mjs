@@ -1,3 +1,4 @@
+import { normalizeComparisonScope } from './comparison-scope.mjs';
 import { filterAndSortRows, selectSingleElectionPolls } from './domain.mjs';
 import { homeElection } from './seo-metadata.mjs';
 import { executorGroupId, executorName, executorSearchName } from './executor-identity.mjs';
@@ -29,7 +30,7 @@ export function defaultView(data, electionId, mode = 'single') {
     || homeElection(data.elections);
   const preResult = election?.phase === 'pre_result';
   return { electionId: election?.id || '', mode, pollView: preResult ? 'history' : 'closing',
-    showNormalized: !preResult, showTrajectory: true, chartMode: null, directionKind: 'three', within30Days: mode !== 'single', minimumFiveElections: true, query: '', brandIds: null,
+    showNormalized: !preResult, showTrajectory: true, chartMode: null, directionKind: 'three', within30Days: mode !== 'single', minimumFiveElections: true, comparisonYears: null, comparisonRegion: '', query: '', brandIds: null,
     sort: { key: preResult ? 'date' : 'mae', direction: preResult ? 'desc' : 'asc' }, selection: null };
 }
 
@@ -44,10 +45,15 @@ export function validateView(data, value) {
     directionKind: value.directionKind === 'two' ? 'two' : 'three',
     within30Days: typeof value.within30Days === 'boolean' ? value.within30Days : defaults.within30Days,
     minimumFiveElections: defaults.mode === 'comparison' && typeof value.minimumFiveElections === 'boolean' ? value.minimumFiveElections : true,
+    comparisonYears: null, comparisonRegion: '',
     query: typeof value.query === 'string' ? value.query : '', brandIds: null,
     sort: { key: ['brand', 'date', 'mae'].includes(value.sort?.key) ? value.sort.key : defaults.sort.key,
       direction: ['asc', 'desc'].includes(value.sort?.direction) ? value.sort.direction : defaults.sort.direction },
     selection: null };
+  if (state.mode === 'comparison') {
+    const scope = normalizeComparisonScope(data.elections, { years: value.comparisonYears, region: value.comparisonRegion });
+    state.comparisonYears = scope.years; state.comparisonRegion = scope.region;
+  }
   const election = data.elections.find(item => item.id === state.electionId);
   const institutions = new Map(data.institutions.map(item => [item.id, item]));
   if (Array.isArray(value.brandIds)) {

@@ -333,7 +333,7 @@ export function PollChart({ election, rows, model: providedModel, selectedId, of
         const layout = viewportLayout(model.layout, applied);
         const uirevision = layout.uirevision ? `${layout.uirevision}:${viewport.current.revision}` : layout.uirevision;
         // Selection moves points between traces even when their coordinates do not change.
-        await plot.react(element, layers.plot, { ...layout, uirevision, datarevision: JSON.stringify([layout.datarevision, selectionKey, showTrajectory, plotNames]), autosize: false, width: Math.max(1, element.parentElement.clientWidth), height: chartHeight(), paper_bgcolor: '#fff', font: { family: 'Noto Sans TC, Microsoft JhengHei, sans-serif', color: '#526580', size: 11 }, showlegend: false, hovermode: 'closest' }, { responsive: false, displayModeBar: false, scrollZoom: false, doubleClick: htmlTooltip ? false : 'reset+autosize', locale: 'zh-TW' });
+        await plot.react(element, layers.plot, { ...layout, uirevision, datarevision: JSON.stringify([layout.datarevision, selectionKey, showTrajectory, plotNames]), autosize: false, width: Math.max(1, element.parentElement.clientWidth), height: chartHeight(), paper_bgcolor: '#fff', font: { family: 'Noto Sans TC, Microsoft JhengHei, sans-serif', color: '#526580', size: 11 }, showlegend: false, hovermode: 'closest' }, { responsive: false, displayModeBar: false, scrollZoom: false, showAxisRangeEntryBoxes: false, doubleClick: htmlTooltip ? false : 'reset+autosize', locale: 'zh-TW' });
         if (active) viewport.current.applied = applied;
       });
       if (!active) return;
@@ -434,7 +434,7 @@ export function PollChart({ election, rows, model: providedModel, selectedId, of
         const bounds = model.kind === 'ternary' ? triangleBounds() : element.querySelector('.nsewdrag')?.getBoundingClientRect();
         const inside = model.kind === 'ternary' ? ternaryWeights(bounds, event.clientX, event.clientY)
           : bounds && event.clientX >= bounds.left && event.clientX <= bounds.right && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
-        if (!inside) { clearGuide(); return; }
+        if (!inside && (!element.contains(event.target) || event.target.closest?.('text'))) { clearGuide(); return; }
         clearGuide(); clearHover(); clearCallback.current?.();
       } };
       const tracePoints = uid => element.querySelectorAll(`.trace${CSS.escape(uid)} .point`);
@@ -580,7 +580,7 @@ export function PollChart({ election, rows, model: providedModel, selectedId, of
           decorateMarker(markerForHit(hit));
           clearRegion();
           setOutline(null);
-          cursorTooltip.show(`point:${hit.traceUid}:${hit.pointIndex}`, event, () => makeChartTooltip(election, model, rows, hit));
+          cursorTooltip.show(`point:${hit.traceUid}:${hit.pointIndex}`, event, () => makeChartTooltip(election, model, rows, hit), { onDismiss: () => inputHandlers.current.unhighlight?.() });
           return;
         }
         decorateMarker(null);
@@ -589,7 +589,7 @@ export function PollChart({ election, rows, model: providedModel, selectedId, of
         const index = inside ? regionIndexAt(event) : -1;
         if (!drawRegion(index)) { clearRegion(); setOutline(null); return; }
         const regionId = model.regions[index].id;
-        cursorTooltip.show(`region:${regionId}`, event, () => makeChartTooltip(election, model, rows, { regionId }), { follow: false });
+        cursorTooltip.show(`region:${regionId}`, event, () => makeChartTooltip(election, model, rows, { regionId }), { follow: false, onDismiss: () => inputHandlers.current.unhighlight?.() });
       };
       if (htmlTooltip) regionMove.current = showHover;
       element.on('plotly_click', event => {

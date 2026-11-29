@@ -34,6 +34,9 @@ export function createDataLoader(fetcher = (...args) => fetch(...args), timeoutM
       }).catch(error => {
         requests.delete(key);
         if (controller.signal.aborted) throw new Error('資料載入超過 30 秒，請重試。');
+        // fetch() and response.json() report outages with browser-specific English messages.
+        if (error instanceof TypeError) throw new Error('網路連線中斷，資料暫時無法讀取，請重試。', { cause: error });
+        if (error instanceof SyntaxError) throw new Error('資料暫時無法讀取，請重試。', { cause: error });
         throw error;
       }).finally(() => clearTimeout(timer));
       requests.set(key, pending);

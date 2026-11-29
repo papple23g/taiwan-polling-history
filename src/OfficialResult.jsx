@@ -13,7 +13,8 @@ export function CountProgress({ result, interim = false, details = false, concea
   const progress = result?.countProgress;
   if (!progress) return null;
   const { reportedStations, totalStations, checkedAt, countUpdatedAt, summaryUpdatedAt } = progress;
-  const status = result.status === 'verified' ? '開票完成' : reportedStations < totalStations ? '開票中' : '全數送達，票數待核對';
+  const status = result.status === 'verified' ? '開票完成' : !(totalStations > 0) ? '開票進度待確認'
+    : reportedStations < totalStations ? '開票中' : '全數送達，票數待核對';
   return <div className="count-progress" data-concealed={concealed || undefined} inert={concealed}>
     <p><strong>{interim ? '暫計結果 · ' : ''}{status}</strong><span>已送達 {formatVoteCount(reportedStations)}／{formatVoteCount(totalStations)} 個投開票所</span>
       {!details && interim && countUpdatedAt && <span>票數更新 <CountTime value={countUpdatedAt} /></span>}{!details && checkedAt && <span>本站核對 <CountTime value={checkedAt} /></span>}

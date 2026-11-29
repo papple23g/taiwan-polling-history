@@ -137,6 +137,17 @@
     justify-content: flex-start;
   }
 
+  /* The denominator line makes this row's name cell taller; keep the first line aligned like every other row. */
+  .poll-table tbody tr.official-result-row {
+    align-items: flex-start;
+  }
+
+  .poll-table tbody tr.official-result-row .row-index {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
   .official-all-candidates-toggle {
     min-height: 44px;
   }

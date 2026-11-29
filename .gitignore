@@ -342,6 +342,7 @@
 !/src/ChartTooltip.jsx
 !/src/Comparison.jsx
 !/src/ComparisonDetails.jsx
+!/src/ComparisonFilters.jsx
 !/src/Detail.jsx
 !/src/DirectionChart.jsx
 !/src/ElectionNavigation.jsx
@@ -364,6 +365,7 @@
 !/src/chart-model.mjs
 !/src/chart-tooltip-position.mjs
 !/src/chart-viewport.mjs
+!/src/comparison-scope.mjs
 !/src/domain.mjs
 !/src/election-navigation.mjs
 !/src/error-direction.css

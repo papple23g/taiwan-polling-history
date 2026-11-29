@@ -400,7 +400,7 @@ function makePreResultTernary(election, ids, rows, selectedId, mainIds) {
   const points = rows.flatMap(row => {
     // A completed contest's third-person view keeps the survey-time rule: recorded comparison sets need only the main pair.
     const values = chartSupport(roster, ids, row.poll, mainIds);
-    return values && chartDate(row.poll.fieldworkEnd) !== null ? [{ row, values }] : [];
+    return values && (election.phase !== 'pre_result' || chartDate(row.poll.fieldworkEnd) !== null) ? [{ row, values }] : [];
   });
   const data = [{ uid: 'polls', type: 'scatterternary', mode: 'markers+text', name: '民調',
     a: points.map(point => point.values[ids[0]]), b: points.map(point => point.values[ids[1]]), c: points.map(point => point.values[ids[2]]),
@@ -413,7 +413,7 @@ function makePreResultTernary(election, ids, rows, selectedId, mainIds) {
   if (star) data.push(star);
   return { kind: 'ternary', candidateIds: [...ids], legends: candidateLegends(roster, ids), ageLegend: POLL_AGE_STEPS, selectedId: rows.some(row => row.poll.id === selectedId) ? selectedId : '',
     pollIds: [...new Set(points.map(point => point.row.poll.id))], regions, backgroundData: ternaryBackground(regions), data,
-    note: `${rows.length > points.length ? `另有 ${rows.length - points.length} 筆日期或支持度不完整、候選情境不符或輸入衝突，僅列於表格。` : ''}${!points.length ? '目前篩選沒有日期及三人支持度皆完整的調查；未知值不補零。' : ''}`,
+    note: `${rows.length > points.length ? `另有 ${rows.length - points.length} 筆${election.phase === 'pre_result' ? '日期或' : ''}支持度不完整、候選情境不符或輸入衝突，僅列於表格。` : ''}${!points.length ? `目前篩選沒有${election.phase === 'pre_result' ? '日期及' : ''}三人支持度${election.phase === 'pre_result' ? '皆' : ''}完整的調查；未知值不補零。` : ''}`,
     layout: { dragmode: 'pan', uirevision: viewportRevision(election, 'ternary', ids), datarevision: chartRevision(election, 'ternary', ids, data), ternary: { sum: 100, bgcolor: '#fff', aaxis: axis(), baxis: axis(), caxis: axis() }, margin: { l: 32, r: 32, t: 100, b: 77 } } };
 }
 

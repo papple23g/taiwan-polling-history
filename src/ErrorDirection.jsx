@@ -34,7 +34,7 @@ function DirectionDetails({ data, row, parties, onClose, onOpenElection }) {
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
-  return <dialog ref={dialog} className="inspector-dialog comparison-dialog" aria-labelledby="direction-detail-title" onCancel={event => { event.preventDefault(); onClose(); }} onKeyDown={trapDialogFocus} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+  return <dialog ref={dialog} className="inspector-dialog comparison-dialog" aria-labelledby="direction-detail-title" onCancel={event => { event.preventDefault(); onClose(); }} onKeyDown={trapDialogFocus} onClick={event => { if (event.target === event.currentTarget && event.detail < 2) onClose(); }}>
     <header className="inspector-heading"><div><p className="eyebrow">平均誤差方向</p><h2 id="direction-detail-title" ref={heading} tabIndex="-1">{row.brand}</h2></div><IconButton label="關閉機構詳情" onClick={onClose}><X size={22} /></IconButton></header>
     <div className="comparison-detail-body"><p>採計 {row.points.length} 場；正值代表相對高估，負值代表相對低估。</p>
       <p className="direction-values">{parties.map(party => <span key={party.id}>{party.short} <strong>{signed(row.errors[party.id])}</strong></span>)}<small>百分點</small></p>

@@ -14,6 +14,6 @@ export function GitHubLinks() {
       <GithubLogo size={21} aria-hidden="true" /><span className="github-label">GitHub</span>
       {stars !== null && <span className="github-stars"><Star size={14} aria-hidden="true" /><span>{stars.toLocaleString('en-US')}</span></span>}
     </a>
-    <a href={issuesUrl} target="_blank" rel="noopener noreferrer" aria-label="問題回報：GitHub Issues（另開分頁）"><Bug size={18} aria-hidden="true" /><span>問題回報</span></a>
+    <a href={issuesUrl} target="_blank" rel="noopener noreferrer" aria-label="問題回報：GitHub Issues（另開分頁）"><Bug size={18} aria-hidden="true" /><span className="issues-label">問題回報</span></a>
   </nav>;
 }

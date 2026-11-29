@@ -5,7 +5,7 @@ import { comparisonHistogramMaximum } from './institution-model.mjs';
 import { sortElectionsForDisplay } from './election-navigation.mjs';
 import { fmt } from './ui.jsx';
 
-export function Comparison({ data, comparison, onOpenElection }) {
+export function Comparison({ data, comparison, onOpenElection, onShowAll = null }) {
   const [brandId, setBrandId] = useState(null);
   const [transientRevision, setTransientRevision] = useState(0);
   const { rows } = comparison;
@@ -31,7 +31,7 @@ export function Comparison({ data, comparison, onOpenElection }) {
         <td role="cell" className="cross-details"><button type="button" className="button comparison-detail-button" aria-label={`查看${row.brand}機構詳情`} onClick={() => setBrandId(row.institutionId)}>詳情</button></td>
       </tr>)}</tbody>
     </table>
-    {!rows.length && <div className="compact-empty">目前沒有符合篩選條件的機構</div>}
+    {!rows.length && <div className="compact-empty"><p>目前沒有符合篩選條件的機構</p>{onShowAll && <button type="button" className="button" onClick={onShowAll}>顯示全部機構</button>}</div>}
     {selected && <ComparisonDetails data={data} row={selected} maximum={maximum} onOpenElection={onOpenElection} onClose={() => setBrandId(null)} />}
   </div>;
 }

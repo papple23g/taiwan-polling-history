@@ -3,9 +3,9 @@ import { publisherBrand, publisherBrandId, publisherGroups } from './publisher-b
 import { sortElectionsForDisplay } from './election-navigation.mjs';
 export { institutionBrand, institutionGroups } from './publisher-brand.mjs';
 
-export function filterComparisonBrands(comparison, { minimumFiveElections = true } = {}) {
+export function filterComparisonBrands(comparison, { minimumFiveElections = true, minimum = comparison.mainTableMinimum } = {}) {
   if (!minimumFiveElections) return comparison;
-  return { ...comparison, rows: comparison.mainRows };
+  return { ...comparison, rows: minimum === comparison.mainTableMinimum ? comparison.mainRows : comparison.rows.filter(row => row.averageCount >= minimum) };
 }
 
 export function comparisonHistogramMaximum(comparison) {

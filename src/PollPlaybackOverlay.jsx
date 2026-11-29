@@ -406,10 +406,15 @@ export function PollPlaybackOverlay({ election, model, timeline, position, playi
       if (!overlayRef.current?.contains(event.target) && !tooltipSlot?.contains(event.target)) clearTooltip();
     };
     const escape = event => { if (event.key === 'Escape' && tooltipSource.current === 'fixed') clearTooltip(); };
+    const blur = event => {
+      if (!overlayRef.current?.contains(event.relatedTarget) && !tooltipSlot.contains(event.relatedTarget)) clearTooltip();
+    };
+    tooltipSlot?.addEventListener('focusout', blur);
     interaction?.addEventListener('pointerleave', leave);
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('keydown', escape);
     return () => {
+      tooltipSlot?.removeEventListener('focusout', blur);
       interaction?.removeEventListener('pointerleave', leave);
       document.removeEventListener('pointerdown', outside, true);
       document.removeEventListener('keydown', escape);
