@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repository": "papple23g/taiwan-polling-history",
   "url": "https://taiwan-election-liubowen.papple23g.com/repository-snapshot.tar.xz",
-  "sha256": "4eb9857bf524c12dc0b3174c5516d7b34978f30d41ef8ad9e823556acc15ea45",
-  "bytes": 18230128,
+  "sha256": "6de2bf287845a1b4570632f23eb74e65cb55f34d5602cd16ce83c040abcef9c8",
+  "bytes": 18232376,
   "dataRevision": "8150ba9b5446acc64c78b633bd73fbd97f4cddca4ac25987a36f33c060b30a8f",
   "files": [
     {
@@ -28,8 +28,8 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "a4f2601606b0fbb67c7db587de5f720bf38ab7b361c3b01700caf6115a9cbb19",
-      "bytes": 14143
+      "sha256": "c7101e0a0df7eae9e0bd6a8ed571b22db947f5cd594c833545fc02f271687469",
+      "bytes": 14198
     },
     {
       "path": ".openai/hosting.json",
@@ -38,8 +38,8 @@
     },
     {
       "path": "DATA-CONTRACT.md",
-      "sha256": "6902881c5924f5edafaf68e57b0417700e3ef2ab81ca963cad37f4ea9df38ac8",
-      "bytes": 41089
+      "sha256": "9ed32ca92317e558e7d3f5fa76d13a7b1715bae0c4fac4e37f0506decfda1a50",
+      "bytes": 42104
     },
     {
       "path": "LICENSE",
@@ -48,13 +48,13 @@
     },
     {
       "path": "PUBLIC-README.md",
-      "sha256": "74eb75265233fff03f43641117ab130e1de6cd9237164959013e2b72dccf7ba0",
-      "bytes": 6163
+      "sha256": "d8b98105b7314cd1c3647420fe8c3795b225a888535413d53cb65c9bd7a000b9",
+      "bytes": 6181
     },
     {
       "path": "README.md",
-      "sha256": "74eb75265233fff03f43641117ab130e1de6cd9237164959013e2b72dccf7ba0",
-      "bytes": 6163
+      "sha256": "d8b98105b7314cd1c3647420fe8c3795b225a888535413d53cb65c9bd7a000b9",
+      "bytes": 6181
     },
     {
       "path": "THIRD-PARTY-NOTICES.md",
@@ -1563,8 +1563,8 @@
     },
     {
       "path": "src/App.jsx",
-      "sha256": "bd913d110bb016a6be86f784699ef6292de9a0dfc6f3c08c2c0fdad03dafa481",
-      "bytes": 38196
+      "sha256": "128b449f1fc9b8ec97661986952c7e73cc37a93845436f66a7de2ca2a7fb8b97",
+      "bytes": 40551
     },
     {
       "path": "src/CandidateAvatar.jsx",
@@ -1578,13 +1578,18 @@
     },
     {
       "path": "src/Comparison.jsx",
-      "sha256": "9e9795a53982250d6386b594c08f134a19633da7517cddf5c4477b3da47bfe23",
-      "bytes": 4175
+      "sha256": "67d9e5ca46692b6a16826254aecd0dc9fcc63d315c6a229467e81f95e805c042",
+      "bytes": 4303
     },
     {
       "path": "src/ComparisonDetails.jsx",
       "sha256": "435ef558eab80c59d2567d1141b3b6bf6943339546d4b42067aac6d8ad5baecd",
       "bytes": 7677
+    },
+    {
+      "path": "src/ComparisonFilters.jsx",
+      "sha256": "27df78b1906e3ba1d9d22849ccaa9aabe89200fcf4fc6c2a8b16360cdfcc88ab",
+      "bytes": 3202
     },
     {
       "path": "src/Detail.jsx",
@@ -1593,8 +1598,8 @@
     },
     {
       "path": "src/DirectionChart.jsx",
-      "sha256": "27532254f6f1cd50b5a9256b7cdb2a839c0922c665ec9c013de2b3a08786a870",
-      "bytes": 14791
+      "sha256": "d7f1533bf3e9dcec3993a76ec423084d4fb219c69fc2f3f2209c06face9bac3d",
+      "bytes": 16180
     },
     {
       "path": "src/ElectionNavigation.jsx",
@@ -1603,18 +1608,18 @@
     },
     {
       "path": "src/ErrorDirection.jsx",
-      "sha256": "b42412fbec0be0e86fc5894e28abed8ed4995b30ab29650c06753754bb0fc067",
-      "bytes": 7008
+      "sha256": "25126d380ccc32e23872282f2d4e347b58c3601138837667b8365cbf7ba8ac3b",
+      "bytes": 7028
     },
     {
       "path": "src/GitHubLinks.jsx",
-      "sha256": "912621b2f6ef909322ddd3f01a26a2775a20e4f244bfbb940f0ade95fc2b64a6",
-      "bytes": 1141
+      "sha256": "611db7aafaa97faa80940dec3a0eb2e335fee4a99da3004cdf83b9bc91bb0bd3",
+      "bytes": 1166
     },
     {
       "path": "src/InformationDialog.jsx",
-      "sha256": "74a650196edaeab66eab8e239929e75f31ecb0398fa9ecf1d2dc28db42ffff0e",
-      "bytes": 26411
+      "sha256": "db077e4f63be8b5d7df81940bf368c74b366acc3119644094c4e1e7ddc2533a5",
+      "bytes": 26660
     },
     {
       "path": "src/Inspector.jsx",
@@ -1623,8 +1628,8 @@
     },
     {
       "path": "src/InstitutionFilter.jsx",
-      "sha256": "e9871ed7c47691400581002eb992c39dbe65cd77b2a34a1aa61b628d598d697e",
-      "bytes": 4458
+      "sha256": "4ed6bf51b6610bb25279d6706d9370174c1d65d802e1c2daa64526f8f0b9c0f8",
+      "bytes": 4530
     },
     {
       "path": "src/MaeHistogram.jsx",
@@ -1633,8 +1638,8 @@
     },
     {
       "path": "src/OfficialResult.jsx",
-      "sha256": "ef976bcc6cd8b424fb7878507103d5a2fa5828ce16895ffe6723e74872f632de",
-      "bytes": 5101
+      "sha256": "0eff9746feaf5d50dc545743fedf70c4e964d0e73e134fc2eb1b94c1ad975286",
+      "bytes": 5154
     },
     {
       "path": "src/Pagination.jsx",
@@ -1643,8 +1648,8 @@
     },
     {
       "path": "src/PollChart.jsx",
-      "sha256": "2913c8a01bcead668c259f4cda84e3f55e1c0c36325c7585d784aaaa5cfcbcc2",
-      "bytes": 52138
+      "sha256": "9514e61e35c8a4bb4b33355e146fa09557918e3c9727ab925909c301a2225381",
+      "bytes": 52357
     },
     {
       "path": "src/PollPlayback.jsx",
@@ -1653,8 +1658,8 @@
     },
     {
       "path": "src/PollPlaybackOverlay.jsx",
-      "sha256": "8f31833348d8796a57f00de2f8fae5f276aa42cd6381e7b518fb31c184e9fe68",
-      "bytes": 25283
+      "sha256": "d8c6d23dabb047faad48f7c58e5820e3641420a4f89a862ba4523521a19bed4d",
+      "bytes": 25558
     },
     {
       "path": "src/PollTable.jsx",
@@ -1683,8 +1688,8 @@
     },
     {
       "path": "src/chart-model.mjs",
-      "sha256": "02dd17972a7eb8ece1767e2f37630ef0be6b61ce552f2557dce531837a356e19",
-      "bytes": 37463
+      "sha256": "3d4f4215cd09fc6004b0e6d66efc3682c4129324bca30d8501fa45b634608a85",
+      "bytes": 37632
     },
     {
       "path": "src/chart-tooltip-position.mjs",
@@ -1697,19 +1702,24 @@
       "bytes": 8126
     },
     {
+      "path": "src/comparison-scope.mjs",
+      "sha256": "1fb879436e93f4179b7adb3cc679f9e570a9c043f91b2d391f1fac0c72f08e7a",
+      "bytes": 3609
+    },
+    {
       "path": "src/domain.mjs",
       "sha256": "038fc7410df5de147134ab8dc44206a271e2b75acfbd0e00ccdf903d1081777c",
       "bytes": 29584
     },
     {
       "path": "src/election-navigation.mjs",
-      "sha256": "7be76f25887ad409a5ea6e3ff2925d10523554b606431cafb85cce750a20ada7",
-      "bytes": 1586
+      "sha256": "d1dfe9927a3c7ab224de63e4fb194899296c6f2c06fddc6a8aadeb3f6b83568c",
+      "bytes": 1750
     },
     {
       "path": "src/error-direction.css",
-      "sha256": "252536aec55ec2c5d01b1bacf2dd39d96069dae4ec531d487e233cf96e6f0ddf",
-      "bytes": 5678
+      "sha256": "d4404131c2935ce4abaac20456cedb95b97cdeefc7682cb08f9b3870a906d7b4",
+      "bytes": 5538
     },
     {
       "path": "src/error-direction.mjs",
@@ -1728,13 +1738,13 @@
     },
     {
       "path": "src/institution-model.mjs",
-      "sha256": "8e7532ac2fb345259bcf550a5bf3ac3e8a4f8a2450ce6c85d5bf3523b1a2f0b4",
-      "bytes": 4230
+      "sha256": "98f71a9216d1c8195b2de57411a582b50f4ee798f3706b21cf0b693946d6658e",
+      "bytes": 4372
     },
     {
       "path": "src/load-data.mjs",
-      "sha256": "11170ba1745fdfc6f97d613ffc44a20904fc72a9ee5499db0ca853b369605155",
-      "bytes": 4809
+      "sha256": "9829a9b7a42bd15de52bb73cbf1bd9132d61953dce75699c02415e23996661ca",
+      "bytes": 5162
     },
     {
       "path": "src/main.jsx",
@@ -1793,8 +1803,8 @@
     },
     {
       "path": "src/styles.css",
-      "sha256": "d5644bab413e07e75588681cda59177cc9382bdc875d821584fad54272eac7d7",
-      "bytes": 71419
+      "sha256": "24c24df0ba366bfac14ca7e285906a0ce6c33dd3bfe0d1a0d649b06adf8b045a",
+      "bytes": 75018
     },
     {
       "path": "src/ui.jsx",
@@ -1808,18 +1818,18 @@
     },
     {
       "path": "src/use-poll-playback.mjs",
-      "sha256": "e4c72feb32ee04853a2ac100161d7f67cb7028d61b94cbd6ca39461f0bd6ce7f",
-      "bytes": 4533
+      "sha256": "20bd77e0780cc8cab4857b539575dde342848227c29ebd3e27a597d65f97950d",
+      "bytes": 4521
     },
     {
       "path": "src/ux-fixes.css",
-      "sha256": "321e04b66261a80c3db5f0cefac7f21c85414031c916cf98cfb51e6098f072d1",
-      "bytes": 3318
+      "sha256": "58a347114c75b145e2947b4c3b561b07485d496096badf060fa5df285cdd41f7",
+      "bytes": 3638
     },
     {
       "path": "src/view-state.mjs",
-      "sha256": "f845994c93ea1cc4415a070c37d895313d4174e5902b7fcdb937ca7f544ce0d7",
-      "bytes": 7556
+      "sha256": "59107a75bc2b76e6119aa4f39bb1ae0b7378bf5a1b4e1e407e84620b4cc068c0",
+      "bytes": 7970
     },
     {
       "path": "vite.config.mjs",
