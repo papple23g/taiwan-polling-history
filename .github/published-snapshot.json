@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repository": "papple23g/taiwan-polling-history",
   "url": "https://taiwan-election-liubowen.papple23g.com/repository-snapshot.tar.xz",
-  "sha256": "f3ee66854a8b2b2e32410f57acd65115e0d78efe7bf30f87bdd837b80e064af9",
-  "bytes": 18229752,
+  "sha256": "4eb9857bf524c12dc0b3174c5516d7b34978f30d41ef8ad9e823556acc15ea45",
+  "bytes": 18230128,
   "dataRevision": "8150ba9b5446acc64c78b633bd73fbd97f4cddca4ac25987a36f33c060b30a8f",
   "files": [
     {
@@ -23,8 +23,8 @@
     },
     {
       "path": ".github/workflows/sync-published-snapshot.yml",
-      "sha256": "51f92a7ee3b84cee212ecdcb8c7bd94aa14e1c2edb58ee013091b8323ec116ee",
-      "bytes": 10563
+      "sha256": "62005ca6782fc685da1ad73fad823102eadb51e6df7bd34e0bf66b690f574b97",
+      "bytes": 10589
     },
     {
       "path": ".gitignore",
