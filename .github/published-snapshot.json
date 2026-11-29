@@ -1,0 +1,1835 @@
+{
+  "schemaVersion": 1,
+  "repository": "papple23g/taiwan-polling-history",
+  "url": "https://taiwan-election-liubowen.papple23g.com/repository-snapshot.tar.xz",
+  "sha256": "f3ee66854a8b2b2e32410f57acd65115e0d78efe7bf30f87bdd837b80e064af9",
+  "bytes": 18229752,
+  "dataRevision": "8150ba9b5446acc64c78b633bd73fbd97f4cddca4ac25987a36f33c060b30a8f",
+  "files": [
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "sha256": "1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb",
+      "bytes": 28
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/data-correction.yml",
+      "sha256": "dd1a24512ac222d40930697108b32477f99a01e32389a5b2756c61d0d2bd2c8d",
+      "bytes": 1213
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/website-problem.yml",
+      "sha256": "168b0c3a32c4540289d0f21be7dd1622b10fbac7949c998d2ab8f1e14a4196d7",
+      "bytes": 856
+    },
+    {
+      "path": ".github/workflows/sync-published-snapshot.yml",
+      "sha256": "51f92a7ee3b84cee212ecdcb8c7bd94aa14e1c2edb58ee013091b8323ec116ee",
+      "bytes": 10563
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "a4f2601606b0fbb67c7db587de5f720bf38ab7b361c3b01700caf6115a9cbb19",
+      "bytes": 14143
+    },
+    {
+      "path": ".openai/hosting.json",
+      "sha256": "a2af4cff2f187dc5fec8595194094c57ac1c7e345de593d910a91a444387475d",
+      "bytes": 91
+    },
+    {
+      "path": "DATA-CONTRACT.md",
+      "sha256": "6902881c5924f5edafaf68e57b0417700e3ef2ab81ca963cad37f4ea9df38ac8",
+      "bytes": 41089
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "1f0621204c95f3289fbd5a94eb150d81ce437d984227406df8193caa5b5632eb",
+      "bytes": 1066
+    },
+    {
+      "path": "PUBLIC-README.md",
+      "sha256": "74eb75265233fff03f43641117ab130e1de6cd9237164959013e2b72dccf7ba0",
+      "bytes": 6163
+    },
+    {
+      "path": "README.md",
+      "sha256": "74eb75265233fff03f43641117ab130e1de6cd9237164959013e2b72dccf7ba0",
+      "bytes": 6163
+    },
+    {
+      "path": "THIRD-PARTY-NOTICES.md",
+      "sha256": "be6681a688ab23d6bbd1f3a0fdafc88eb49d34587613a49beefb34d98ddaf0c2",
+      "bytes": 139341
+    },
+    {
+      "path": "index.html",
+      "sha256": "a704025fdff98f2011c11f97ec6ffeac92eff6132b46ed9e0f621f95725c1c03",
+      "bytes": 791
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "f5271c580aa2b7d3e6f6dfd8ce4784ab5a8cac4d62b336edfa8f5a40d57cd97f",
+      "bytes": 57959
+    },
+    {
+      "path": "package.json",
+      "sha256": "d81c1e8b2fc559c33ff78281df8ba6a080de2314ac4b1fdfe7634903ab714aab",
+      "bytes": 925
+    },
+    {
+      "path": "public/candidate-portraits/candidate-chen-wan-hui.jpg",
+      "sha256": "d3ecd2b35efa4f62a356a5da2921195ca334fb1156d6a505112a032d96ee707e",
+      "bytes": 144165
+    },
+    {
+      "path": "public/candidate-portraits/candidate-ho-chih-yung.jpg",
+      "sha256": "7ca6ccee3ac7ce326b7a2598ea64f277a2cf54fd9c7600d75a21ffaa280a390a",
+      "bytes": 202264
+    },
+    {
+      "path": "public/candidate-portraits/candidate-li-wen-liang.jpg",
+      "sha256": "06a4d282f52e78b0a5c85785ca690b9ace8a3d92ca62bcafb8f25454e3d55c91",
+      "bytes": 27387
+    },
+    {
+      "path": "public/candidate-portraits/candidate-lin-kuo-chang.jpg",
+      "sha256": "db0548007b5758b7f300a77c75c0bdc3e416473678f33b5e23c794ab1691b1b1",
+      "bytes": 1533407
+    },
+    {
+      "path": "public/candidate-portraits/candidate-tseng-sheng-kai.jpg",
+      "sha256": "7bcec252557f9249b51c89dc6841634301d9ad95d857400019fbf058c75c02c6",
+      "bytes": 20217
+    },
+    {
+      "path": "public/candidate-portraits/candidate-wu-tsung-hsien.jpg",
+      "sha256": "bcc1d28ed1957f2d08a6bb44f8e92dd559146f1bc41aed44d1edcd523b5e59d8",
+      "bytes": 214963
+    },
+    {
+      "path": "public/candidate-portraits/q10294207.jpg",
+      "sha256": "dd9a4fabbe6057e54eee9e3f809986d1d9e5e7924c146f73226e3eaab11d3b14",
+      "bytes": 16269
+    },
+    {
+      "path": "public/candidate-portraits/q109342957.jpg",
+      "sha256": "dcb2ccc1f9e21ea59d701afdba1da57112a7dc442c436a39249017ee3bcb4768",
+      "bytes": 16462
+    },
+    {
+      "path": "public/candidate-portraits/q11105918.jpg",
+      "sha256": "e2e977774187f5ab81e009df9bfaafeac289da9f2363c51655ebbd5435983a23",
+      "bytes": 21924
+    },
+    {
+      "path": "public/candidate-portraits/q112966404.jpg",
+      "sha256": "1f961141bada7a0483612510ed769dc43d671d03991f4f9378734d736b987071",
+      "bytes": 16482
+    },
+    {
+      "path": "public/candidate-portraits/q113038719.png",
+      "sha256": "2186604caca7e00305d2c5012df355d5c38f8e2d9c0181244505cd05a0d5e1f8",
+      "bytes": 169102
+    },
+    {
+      "path": "public/candidate-portraits/q115005512.jpg",
+      "sha256": "0808423008bcd1fd32b519fcd0566d346e539337d05da4226f9f2aa5e0d7b1eb",
+      "bytes": 29952
+    },
+    {
+      "path": "public/candidate-portraits/q115867116.jpg",
+      "sha256": "a34fe4dc9e0ed40bdc1a8742eebe83ba6fde68616e92e6e8787a00b48dc22c9a",
+      "bytes": 26995
+    },
+    {
+      "path": "public/candidate-portraits/q116027146.jpg",
+      "sha256": "1132ee5328085f749163366f7ac917a43f5e37ad7de0631fc7a333aa8a9a402e",
+      "bytes": 436375
+    },
+    {
+      "path": "public/candidate-portraits/q137779216.jpg",
+      "sha256": "dc32b244b8a18a6b2be7001182e48c4fec4e4ad5f167c8a6833cb5f158b493e6",
+      "bytes": 19969
+    },
+    {
+      "path": "public/candidate-portraits/q140410248.jpg",
+      "sha256": "3bad250932e8edd1ab50b1319ebc4e101a5e2232e72df0cf90f375f46b7d1442",
+      "bytes": 829173
+    },
+    {
+      "path": "public/candidate-portraits/q15901623.jpg",
+      "sha256": "23d16b3fa56cfdad8c4e359025812d20215f65f895b0bdcb7883de4786b9acca",
+      "bytes": 28375
+    },
+    {
+      "path": "public/candidate-portraits/q15920021.jpg",
+      "sha256": "c63485f1b043add8d45d28d39e88ec39cec0e22a5cd6f01eab9b5ba14e0edaa2",
+      "bytes": 24657
+    },
+    {
+      "path": "public/candidate-portraits/q15932412.jpg",
+      "sha256": "627b8cd7daf555d0092798a9250ed9a4566b6ac61f022ca537ecfa87429238ac",
+      "bytes": 32645
+    },
+    {
+      "path": "public/candidate-portraits/q15933742.jpg",
+      "sha256": "1ea09c7438f9f52a8165d4e7910325ec01e9306301f11bfd3c22fe8f16043277",
+      "bytes": 27690
+    },
+    {
+      "path": "public/candidate-portraits/q16259936.jpg",
+      "sha256": "9e9f4367e7bd655df2ce56c8cced7cc084c8dc6e7a21b3bdc5542aa32c492b16",
+      "bytes": 582626
+    },
+    {
+      "path": "public/candidate-portraits/q16260582.jpg",
+      "sha256": "ca050b02d2be825822f3b6ce3d37d4de2be9e268f36c171e18c3998ecad469f4",
+      "bytes": 30919
+    },
+    {
+      "path": "public/candidate-portraits/q16603756.jpg",
+      "sha256": "94e7849d7923fe82e75289b627004be4494e67176e7052cffebba8bc02c862eb",
+      "bytes": 32936
+    },
+    {
+      "path": "public/candidate-portraits/q18113714.jpg",
+      "sha256": "b037ef95f62ac2c9e41cd04b307d68218cdc0f488029c7f5c71ff2e48031744d",
+      "bytes": 22098
+    },
+    {
+      "path": "public/candidate-portraits/q18226621.jpg",
+      "sha256": "20bd6fbc6e1f49902c6e091f364c0af7675871d69ab98e3ee2eabb680dfcf389",
+      "bytes": 13445
+    },
+    {
+      "path": "public/candidate-portraits/q18612457.jpg",
+      "sha256": "53230f0affba09e5b3bfaf0a4e3655342d01632f57e8aac890c77929ec237555",
+      "bytes": 22982
+    },
+    {
+      "path": "public/candidate-portraits/q18659220.jpg",
+      "sha256": "57a02b02e23fb011023c82433aa51fb62a0e61fe296b55c44329f590875c1f41",
+      "bytes": 26370
+    },
+    {
+      "path": "public/candidate-portraits/q19216.jpg",
+      "sha256": "f891dc6634167c8fe7322eb2a1cd6eff1084fbac7d8e3bd59458e1f3c301f8d3",
+      "bytes": 14849
+    },
+    {
+      "path": "public/candidate-portraits/q19653988.jpg",
+      "sha256": "e7f9a27889e2954c655d3c7db622a6e7f7b577607e40f162ca0a9ac9b0ca5e93",
+      "bytes": 26331
+    },
+    {
+      "path": "public/candidate-portraits/q19825697.jpg",
+      "sha256": "dd9e26b7ae4fcc7d8fbc4cd7b53fa4ca774cfbd107559ed8d3adb09b4bc28e57",
+      "bytes": 27713
+    },
+    {
+      "path": "public/candidate-portraits/q19825781.jpg",
+      "sha256": "0df2c25e366cc3e7e683dc5cfe9691f9f461b3a51fb8bdf9a6286eab1530f962",
+      "bytes": 768698
+    },
+    {
+      "path": "public/candidate-portraits/q19825797.jpg",
+      "sha256": "7827019d17c452a7c92b76f64277e6ea3704cb6d2b6f644c681e1ba5d38f35e9",
+      "bytes": 352346
+    },
+    {
+      "path": "public/candidate-portraits/q19849473.jpg",
+      "sha256": "65c190feae21b8211b62ce18fb01bf1677d9642c3fd81d17fb1bbbab4e0cca81",
+      "bytes": 16656
+    },
+    {
+      "path": "public/candidate-portraits/q22099775.png",
+      "sha256": "9db0c3498da0985845b45a16deaee3d9c2dea559d111ab369e596dd4cec57ab7",
+      "bytes": 115908
+    },
+    {
+      "path": "public/candidate-portraits/q22099954.jpg",
+      "sha256": "054668abfbf9f6b215cde8d8ae2165dbb04a881cb2d112433bb8570a839ecf4e",
+      "bytes": 32893
+    },
+    {
+      "path": "public/candidate-portraits/q22774121.jpg",
+      "sha256": "8e6a204d57beed36e31af5995b9f719e2239d9f695c287279740254c7d8c042a",
+      "bytes": 26436
+    },
+    {
+      "path": "public/candidate-portraits/q22774355.jpg",
+      "sha256": "cee7f3ee1bc81587a4a762c82ae79ba8b72e735549ecd381571d6925f2386edd",
+      "bytes": 33895
+    },
+    {
+      "path": "public/candidate-portraits/q233984.png",
+      "sha256": "6c837ddb14c0ecddca36b75a2d8a4fe423d4d42aa346d937471e9587170d398f",
+      "bytes": 85154
+    },
+    {
+      "path": "public/candidate-portraits/q27150807.jpg",
+      "sha256": "4739cdf6a874140584ad334ba67242bf96843c9e3d9cda89e85fa7f5e4ed52e1",
+      "bytes": 26509
+    },
+    {
+      "path": "public/candidate-portraits/q28408602.jpg",
+      "sha256": "106b3170f0d51d8a572c4394e13bcab270b22264e70572860f781dfc96a7ca4c",
+      "bytes": 19034
+    },
+    {
+      "path": "public/candidate-portraits/q28416376.jpg",
+      "sha256": "43dfe8421dcc23c3783b683262cec10e6901d36956759432f4a1424947814f86",
+      "bytes": 339048
+    },
+    {
+      "path": "public/candidate-portraits/q28418899.jpg",
+      "sha256": "ffcddf6d4f8f942f4b7653ac1e1ad19acffb2b636c5f8df0e357d9459d24562e",
+      "bytes": 46958
+    },
+    {
+      "path": "public/candidate-portraits/q284597.jpg",
+      "sha256": "a38764774196039e5b058765fa5436aefc95f97d6f33d2afcf61271d01b002e3",
+      "bytes": 19545
+    },
+    {
+      "path": "public/candidate-portraits/q28655382.jpg",
+      "sha256": "ddf369a65f42343128aefe34729f9a9c33cee835ba220ad08a7348b13e44a60e",
+      "bytes": 21615
+    },
+    {
+      "path": "public/candidate-portraits/q3846869.jpg",
+      "sha256": "096cd07ba3e4dc0c1e7a94b2bf7db4ffafed19b8ab56732809cb78f04e2a894e",
+      "bytes": 33235
+    },
+    {
+      "path": "public/candidate-portraits/q3847080.jpg",
+      "sha256": "7bcdff6d0393994242c6f50ee1acef7ba63c485320b0cf85c55b35a6641b1465",
+      "bytes": 19133
+    },
+    {
+      "path": "public/candidate-portraits/q465280.jpg",
+      "sha256": "3820379826eac4355ea32139d01a863a8222c2241ba7790d097ed42c70102b7d",
+      "bytes": 35823
+    },
+    {
+      "path": "public/candidate-portraits/q48896684.jpg",
+      "sha256": "b6ae4682f5453591124cdd1e987bdff97e8c639d427d17001fcf53af56888347",
+      "bytes": 35230
+    },
+    {
+      "path": "public/candidate-portraits/q48928203.jpg",
+      "sha256": "32a65f3e457a761d1699009f2dd6d03bdd3f963a3f6cc09531e2cb484cbb41da",
+      "bytes": 23894
+    },
+    {
+      "path": "public/candidate-portraits/q50073209.jpg",
+      "sha256": "3647a8b031bfe1d8fea9cce76e46989f6f3027685af76991a890fad167f53d3d",
+      "bytes": 19367
+    },
+    {
+      "path": "public/candidate-portraits/q50074486.jpg",
+      "sha256": "975d8c35e31ac6c73844eee784834247520cca69f124c83c3e7f8ca76889ac04",
+      "bytes": 29145
+    },
+    {
+      "path": "public/candidate-portraits/q50086042.jpg",
+      "sha256": "559b29562d02fcb0bc60a502840a8c71b4226aef23ea8e6e37d2c24280f9f117",
+      "bytes": 16915
+    },
+    {
+      "path": "public/candidate-portraits/q50088349.jpg",
+      "sha256": "c20c758dcd5f52a40d13394b3cfa5f46e7d6c9a6216f5060a5e9541a8b3c0424",
+      "bytes": 24251
+    },
+    {
+      "path": "public/candidate-portraits/q5090717.jpg",
+      "sha256": "159e1f487f74e745f80eae455ccf56823caf82e6edda907be80dd16e9b9b6faf",
+      "bytes": 9630
+    },
+    {
+      "path": "public/candidate-portraits/q51885013.jpg",
+      "sha256": "b053e44ce7b5dbfddd16967b925766136e2b155405b79d4884f7dad8a80a5577",
+      "bytes": 19286
+    },
+    {
+      "path": "public/candidate-portraits/q5386280.jpg",
+      "sha256": "b2df670bdec3f59dec71e35bfb45104ac02448efbf44704482d64b4fed5204f4",
+      "bytes": 7627
+    },
+    {
+      "path": "public/candidate-portraits/q551904.png",
+      "sha256": "2754d896da4eb9b0e09dc77cb9672faa049f8d5c24f20d37665d89c400210eb9",
+      "bytes": 139125
+    },
+    {
+      "path": "public/candidate-portraits/q55697783.jpg",
+      "sha256": "bce551da84926d06a0530674e5e17a5b35a6cd0d369752d16636b9aa33cdcaa5",
+      "bytes": 32985
+    },
+    {
+      "path": "public/candidate-portraits/q55707847.jpg",
+      "sha256": "24c764167e67bf7802f33ee9e71547c8dbfbd41d618b3528a00b04e8dc04f825",
+      "bytes": 26264
+    },
+    {
+      "path": "public/candidate-portraits/q5925638.jpg",
+      "sha256": "f51da5f17336305713fed9e85b5371cab9ff3bc41620f3d6a17e539be0214b00",
+      "bytes": 33304
+    },
+    {
+      "path": "public/candidate-portraits/q6550004.jpg",
+      "sha256": "18ede7a76836b9e9a02a6042358b505ffec7507e8d4c8b6603aeafaf799ca4fb",
+      "bytes": 14492
+    },
+    {
+      "path": "public/candidate-portraits/q67932910.jpg",
+      "sha256": "5b302677d78fee6d51a1e9f3123d642d9fbbb82ae55b63c5a914a5aa9570ad2b",
+      "bytes": 25203
+    },
+    {
+      "path": "public/candidate-portraits/q67933661.jpg",
+      "sha256": "54e01ed6fe7b9dcc2de9aa5731cdb8fc842912a8f89bc9d5f2156b7cb43c0f3b",
+      "bytes": 24864
+    },
+    {
+      "path": "public/candidate-portraits/q706723.jpg",
+      "sha256": "995caca0bcbc8edf8feb72163e5a28ca7e067dfff299f3a05f974171f23bf8ab",
+      "bytes": 17022
+    },
+    {
+      "path": "public/candidate-portraits/q707887.jpg",
+      "sha256": "094f7f48c2fcf75546aa05a4704772ec58f928deef6c9c719a796751b27c0b8c",
+      "bytes": 24811
+    },
+    {
+      "path": "public/candidate-portraits/q7441162.jpg",
+      "sha256": "90750e7e7ac309c311cdcc788be17c0eb21f7e78c67c909b0f3c447c0628610e",
+      "bytes": 40504
+    },
+    {
+      "path": "public/candidate-portraits/q78123040.jpg",
+      "sha256": "7cb22c7c74da3c52fdecc9705b29d56396c86c5d86886ccae1316362a1822c55",
+      "bytes": 42930
+    },
+    {
+      "path": "public/candidate-portraits/q8272084.jpg",
+      "sha256": "84d1fc50c0f05625d01a2a8fb2e7ffd2e8729a86d3d9362172f9a19aae467090",
+      "bytes": 3559
+    },
+    {
+      "path": "public/candidate-portraits/q8273045.jpg",
+      "sha256": "0d664d7c6bd98f1b4b1712e234a2ad5dfc9fd9817ed38bf53253de2dc79e49cb",
+      "bytes": 16912
+    },
+    {
+      "path": "public/candidate-portraits/q8273132.jpg",
+      "sha256": "80dc0104a7ffe2361a0236fa537c9762fe05701ec7c3e25f9e33e4a47f0d8d5c",
+      "bytes": 22531
+    },
+    {
+      "path": "public/candidate-portraits/q8273181.jpg",
+      "sha256": "8fedcfde5179b9a571bac6431e91107cde368b610cb1024410f9995dadb39e4e",
+      "bytes": 19868
+    },
+    {
+      "path": "public/candidate-portraits/q8273289.jpg",
+      "sha256": "9ca9e1e6c9671e75c9f1cfce6772c831aa2b00a3c1d1e8bd1dd22dbe45bd7dd4",
+      "bytes": 15167
+    },
+    {
+      "path": "public/candidate-portraits/q8273451.jpg",
+      "sha256": "90ea888f40b07b86b87af15679dbbb70eae2519d9372fabd087deecbf0c4fa45",
+      "bytes": 16748
+    },
+    {
+      "path": "public/candidate-portraits/q8274088.jpg",
+      "sha256": "69ea8dd915d3ff7f3cd4351c0eec70e733c06cffc27262550dc8b72fcf02507e",
+      "bytes": 21658
+    },
+    {
+      "path": "public/candidate-portraits/q8274095.jpg",
+      "sha256": "68d638a488c4c367088511b63f2f9d09fe87e5a5ea6083d7add65bcdc3082539",
+      "bytes": 12313
+    },
+    {
+      "path": "public/candidate-portraits/q8274104.jpg",
+      "sha256": "d00261c25920bfb94f1bf1cd9653b6005d7087ee0308467578c6b92209ed7b62",
+      "bytes": 22076
+    },
+    {
+      "path": "public/candidate-portraits/q8274333.jpg",
+      "sha256": "a987e99ab5cecdfa1f468806403786261f185180f01b3da35d0f192361bd5694",
+      "bytes": 38959
+    },
+    {
+      "path": "public/candidate-portraits/q8274707.jpg",
+      "sha256": "488de3c3fd002991a862934c8410c7850bc939f72bc701fff33758c2061f9578",
+      "bytes": 24971
+    },
+    {
+      "path": "public/candidate-portraits/q8275291.jpg",
+      "sha256": "949a03073751166193060073399ebce9e72b4494ccb068785c49d3592fa04451",
+      "bytes": 16482
+    },
+    {
+      "path": "public/candidate-portraits/q8276570.jpg",
+      "sha256": "7111f5e9d1c2ee93423f4f61ed52394494507a6d1921e2b8a289816a3f3248fe",
+      "bytes": 31167
+    },
+    {
+      "path": "public/candidate-portraits/q8277261.jpg",
+      "sha256": "1aebfcba7dbd0d3041a8185b76bf70737b38a1ae8c53f6a0881c2aebb67a11e9",
+      "bytes": 27796
+    },
+    {
+      "path": "public/candidate-portraits/q8277906.jpg",
+      "sha256": "c5aff686fe98756cf57e049fd710023f37682e88b85399d94d73759d6c3894d1",
+      "bytes": 456747
+    },
+    {
+      "path": "public/candidate-portraits/q8279212.jpg",
+      "sha256": "12d58066a9d529166da2d3e2f4d14e315ce4e20e25d9d4dfaf666297fbde178f",
+      "bytes": 23829
+    },
+    {
+      "path": "public/candidate-portraits/q8279427.jpg",
+      "sha256": "e9d83162d8befd5371fc5374eca8a1d87dd11f8079b0305be4b461cd00f7f9dc",
+      "bytes": 18587
+    },
+    {
+      "path": "public/candidate-portraits/q8279493.jpg",
+      "sha256": "ad52611d71faca50968942efbb7bdd7ec4d317ebd791d0986b9e4d1df6e59ee5",
+      "bytes": 19228
+    },
+    {
+      "path": "public/candidate-portraits/q8279583.jpg",
+      "sha256": "73ce506698deec3f63bb1e6a9961a3587bdaec669b6d56c0a506d8bc91abed6b",
+      "bytes": 12632
+    },
+    {
+      "path": "public/candidate-portraits/q8279603.jpg",
+      "sha256": "85ed83d79931ee543239a1ceba867c747754d9fe2b69333fee21f5ba74962364",
+      "bytes": 237344
+    },
+    {
+      "path": "public/candidate-portraits/q8279684.jpg",
+      "sha256": "593fa19e99e04ef0d8457c5053f11f2775322fc724e62e856943332338a5b910",
+      "bytes": 31708
+    },
+    {
+      "path": "public/candidate-portraits/q8279711.jpg",
+      "sha256": "731a1da3b780e5591a1723c8486169638a293474145f5b80610513de2ca4a9a7",
+      "bytes": 19559
+    },
+    {
+      "path": "public/candidate-portraits/q8279770.jpg",
+      "sha256": "abc33f2ee1a1a4e0fce4658b845e3b354a3d52b8820fa596b5fbf5b6615dafca",
+      "bytes": 41947
+    },
+    {
+      "path": "public/candidate-portraits/q8279791.jpg",
+      "sha256": "32aa5caae0cf00aa26a5bf9f3b5cddeb900fdebc38f42e83e03348b3c6b2ed97",
+      "bytes": 34455
+    },
+    {
+      "path": "public/candidate-portraits/q8347176.jpg",
+      "sha256": "105beae164f1ffbd18de4eeb11b640a92abc585baa2f2193acb620325be19e64",
+      "bytes": 701882
+    },
+    {
+      "path": "public/candidate-portraits/q8347192.png",
+      "sha256": "7afebdfd75a3f1545da32105deacb6ef14e3a6cd126b03da37e28a37750a5244",
+      "bytes": 116531
+    },
+    {
+      "path": "public/candidate-portraits/q8347506.jpg",
+      "sha256": "728693aa5676b0387d7f5087630798030a9d85a6189ced87473c2c627a0d0309",
+      "bytes": 26529
+    },
+    {
+      "path": "public/candidate-portraits/q8347529.jpg",
+      "sha256": "03fae2338760e27f9b21f30b45f4a8ee6db8e39f9f102d40a34bf48975be8d01",
+      "bytes": 21691
+    },
+    {
+      "path": "public/candidate-portraits/q8347574.jpg",
+      "sha256": "e487591895fdae862e8930df1599f145ec2fb01635e300af920a37f402ebad1c",
+      "bytes": 20215
+    },
+    {
+      "path": "public/candidate-portraits/q8347638.jpg",
+      "sha256": "18f2d7f6bedac650a042336d03bc34b7d954f86cd7c5542923b0d9c91237a08d",
+      "bytes": 29713
+    },
+    {
+      "path": "public/candidate-portraits/q8347820.jpg",
+      "sha256": "0e00b244a6d3c1972b772cf7409b821d141319f091d21dc7a1ee958e86b9c65b",
+      "bytes": 19187
+    },
+    {
+      "path": "public/candidate-portraits/q8347997.jpg",
+      "sha256": "25e5053df4b9b4852a565148a7c58d7de9c9f1ed481c200d7103d96571c90ded",
+      "bytes": 24065
+    },
+    {
+      "path": "public/candidate-portraits/q8348653.jpg",
+      "sha256": "2b7b34f4a9342f2b2f9e32406dc6124b487e56aefd56c9520f41353e084a3cc0",
+      "bytes": 19352
+    },
+    {
+      "path": "public/candidate-portraits/q8348788.jpg",
+      "sha256": "1548a49a8ef12afff589590c257ef8cc99ae8d4a2dcda68e73f29d9f33e9994f",
+      "bytes": 302637
+    },
+    {
+      "path": "public/candidate-portraits/q8349282.jpg",
+      "sha256": "89cc94066cbe38182aa9770cbe448f947738dfc6417b6f679ca0abc6c20fc5b1",
+      "bytes": 34639
+    },
+    {
+      "path": "public/candidate-portraits/q8349465.jpg",
+      "sha256": "725e77dca567e0665b0569cd6bc585fa6ab9c8df86038649dc7e26a67ed3dc00",
+      "bytes": 30307
+    },
+    {
+      "path": "public/candidate-portraits/q8349646.jpg",
+      "sha256": "f3360152ee8b832906869e515903dc24fb24d751ada8346a0d0fbaec840269c7",
+      "bytes": 24077
+    },
+    {
+      "path": "public/candidate-portraits/q8349660.jpg",
+      "sha256": "2973a05bd86176a846f7fef35bc68322f56906318184f039b9b5d63c32193701",
+      "bytes": 20008
+    },
+    {
+      "path": "public/candidate-portraits/q8349734.jpg",
+      "sha256": "673f72ef167de2c46fe0d49d0a705447597ba42ee7289f4c4f9d411838e26cd5",
+      "bytes": 23887
+    },
+    {
+      "path": "public/candidate-portraits/q8349886.jpg",
+      "sha256": "f44593813ba2e933fe5c3f49f2e28d020cdf02305e5bfd44562c85847e19ad4e",
+      "bytes": 26503
+    },
+    {
+      "path": "public/candidate-portraits/q8349914.png",
+      "sha256": "ace308a8ca3c4d6ea809e3b95758a0d5affcd5bc6e716e6eb51a4334b038d383",
+      "bytes": 88383
+    },
+    {
+      "path": "public/candidate-portraits/q8350110.jpg",
+      "sha256": "2464ab302ebfe4ecaa47ae9c88ed553530a00b344ce0bfff7c0ed23c9bec5638",
+      "bytes": 38452
+    },
+    {
+      "path": "public/candidate-portraits/q8350279.jpg",
+      "sha256": "e89fcf1ab088c49ec348044b41f373173fd32721a4ad09c750676b638833994c",
+      "bytes": 21416
+    },
+    {
+      "path": "public/candidate-portraits/q8350363.jpg",
+      "sha256": "45d1ccd101d66bb66c7b5e32fca2544099fc6b21899e3e081e95993ff8d9d81f",
+      "bytes": 17756
+    },
+    {
+      "path": "public/candidate-portraits/q8350401.png",
+      "sha256": "938677ebc635d14a8583149520016ee65135546c63362f1412f270413b4f58a7",
+      "bytes": 130801
+    },
+    {
+      "path": "public/candidate-portraits/q8350435.jpg",
+      "sha256": "95c92c776cef7f21d20b2ac19b5726be5756740dd1a993d8dd56e483a8276550",
+      "bytes": 18391
+    },
+    {
+      "path": "public/candidate-portraits/q8350592.jpg",
+      "sha256": "ae26d32748d820a7e41790a1218b886c493c6de20980b0215b1066258581b99e",
+      "bytes": 24158
+    },
+    {
+      "path": "public/candidate-portraits/q8350665.jpg",
+      "sha256": "db8b2114f5db0762b94346b4ab37daba1b070bddfe367af5ce48a8c6269da5dd",
+      "bytes": 19166
+    },
+    {
+      "path": "public/candidate-portraits/q8357125.jpg",
+      "sha256": "095c816505e8d48e0b39a5a8088a8c0108f558a32784dc690c8e9744be9d2a57",
+      "bytes": 7734
+    },
+    {
+      "path": "public/candidate-portraits/q8357143.jpg",
+      "sha256": "1cb7e14e9f22a507f9b217eca1e1af03e6bcb54dff0e8690f7214c5f17bce9ba",
+      "bytes": 30791
+    },
+    {
+      "path": "public/candidate-portraits/q85883887.jpg",
+      "sha256": "916d40156b4d554bba9abe7c231940edbab126d6b9889e86a56872cd3ca0b6b6",
+      "bytes": 36004
+    },
+    {
+      "path": "public/candidate-portraits/q85884697.jpg",
+      "sha256": "5f2de4b75a44bad4d13cce5fc4eee61778d5cca282fa3cb81bc6a45bc174fcb1",
+      "bytes": 24868
+    },
+    {
+      "path": "public/candidate-portraits/q85885392.jpg",
+      "sha256": "d9524627293bf9ddaffb5d7eacdd178465e1290ce117bf7fc86a370eafec6767",
+      "bytes": 18728
+    },
+    {
+      "path": "public/candidate-portraits/q85885461.png",
+      "sha256": "79b65b94091c8b5cbde00669805f482887ec2cf44248f8f9c7643a88bf3c585d",
+      "bytes": 176422
+    },
+    {
+      "path": "public/candidate-portraits/q86730578.jpg",
+      "sha256": "2359109340c26ce2c1bb864806983ad5ce7d759a9c654e17b1c8b873713c0454",
+      "bytes": 14192
+    },
+    {
+      "path": "public/candidate-portraits/q86730626.jpg",
+      "sha256": "8b9b7a02c881981a95f7c5b3d89101e07d996e4d89df523135ec1fbb478027dc",
+      "bytes": 14267
+    },
+    {
+      "path": "public/candidate-portraits/q8956378.jpg",
+      "sha256": "df34a133455cca54324f840024ccba3c8da00b189a6594d73eed7ed5ef12ca29",
+      "bytes": 25140
+    },
+    {
+      "path": "public/candidate-portraits/q8975842.jpg",
+      "sha256": "a9e465fec5b59239b9f7db45e5a9d9d63d8b8e858a7ee5de48e125e5c0383b64",
+      "bytes": 19522
+    },
+    {
+      "path": "public/candidate-portraits/q8980161.jpg",
+      "sha256": "0723a36768973e280bd92a74843ac65ed5706e7d62ceb1af2a39cb7cb08a0549",
+      "bytes": 33495
+    },
+    {
+      "path": "public/candidate-portraits/q8984370.jpg",
+      "sha256": "747dd3a44a36fb39c882ad4b105b9f18dd78494fadc84477f5820d708855490c",
+      "bytes": 29341
+    },
+    {
+      "path": "public/candidate-portraits/q9057632.jpg",
+      "sha256": "27325d0f81afbb2fda09e2feb35cacdba72ab55c8526189381900ce7a8a9b776",
+      "bytes": 21732
+    },
+    {
+      "path": "public/candidate-portraits/q9092154.jpg",
+      "sha256": "fed453bb66e3b6ccad3c2c86c4863f40469692f9ce1957e049ca8d6cb0bc57f2",
+      "bytes": 25836
+    },
+    {
+      "path": "public/candidate-portraits/q9141091.jpg",
+      "sha256": "bb106936dc0a2c9f04c8b705b057eb1b2a0e894701bb556a0c3d123980e3fd7a",
+      "bytes": 28349
+    },
+    {
+      "path": "public/candidate-portraits/q9187249.jpg",
+      "sha256": "a87ca188f76ef2349e237867999b821c61e7a846bbebd66be7a65022ab9a8a66",
+      "bytes": 17633
+    },
+    {
+      "path": "public/candidate-portraits/q9458408.jpg",
+      "sha256": "4c609315e9f3b8d0d42fc58d2f6da698355517321fdcd0cd0e009784927bb280",
+      "bytes": 19158
+    },
+    {
+      "path": "public/candidate-portraits/q96156873.jpg",
+      "sha256": "71532801439b7ab0148d5324125f7f09928cffeb1e04d10603ed2a06593c3fa2",
+      "bytes": 626471
+    },
+    {
+      "path": "public/data/app-index.json",
+      "sha256": "42bd8b32166fcc21f6cee377322ae8b9daf4198c20b6c40441584bc63c67f446",
+      "bytes": 5368142
+    },
+    {
+      "path": "public/data/elections/2012-president.json",
+      "sha256": "b2a0c79a34c2ad645adce56c996d2c194c07075c92b523d3b21244452385b1be",
+      "bytes": 4309307
+    },
+    {
+      "path": "public/data/elections/2014-changhua.json",
+      "sha256": "30cc68512190a0dc1cf3ab19747b92d091099beccc4d7245b7eb7beefca82bc3",
+      "bytes": 293238
+    },
+    {
+      "path": "public/data/elections/2014-chiayi-city.json",
+      "sha256": "ffd76c474dabe34b20f894c56f7e24a78af31f9807c41b957d154d8ced0a2019",
+      "bytes": 378445
+    },
+    {
+      "path": "public/data/elections/2014-chiayi.json",
+      "sha256": "98ab0ad585bce4641d766ad16b45e5e6e696190696f4c953cbf5f2ffb466dd52",
+      "bytes": 69711
+    },
+    {
+      "path": "public/data/elections/2014-hsinchu-city.json",
+      "sha256": "553de93bdc75bb267f052bdb9d9c0f9e4b2ff4dc78287760e9e11e071ab0aca2",
+      "bytes": 170735
+    },
+    {
+      "path": "public/data/elections/2014-hsinchu.json",
+      "sha256": "434d4edfbe895923d5fedd4bcd30a2c7a4020111158793fd314ee7ddaaff628e",
+      "bytes": 96374
+    },
+    {
+      "path": "public/data/elections/2014-hualien.json",
+      "sha256": "cd892a261a9a982c79707408df4fb284e2f250debce77f5d71242c6e8ed1bcf8",
+      "bytes": 90345
+    },
+    {
+      "path": "public/data/elections/2014-kaohsiung.json",
+      "sha256": "d501feafe072a3242c01e90aeba3293523cc7902b78dcf30f6f30effe7a74b73",
+      "bytes": 225399
+    },
+    {
+      "path": "public/data/elections/2014-keelung.json",
+      "sha256": "f293f50d4bebe8a4de3fe98ffab9584b454d9c4ecc539fd3ac7e79213cfbeefd",
+      "bytes": 317570
+    },
+    {
+      "path": "public/data/elections/2014-kinmen.json",
+      "sha256": "37db197dadf35b98ae01353636fd63adf5917503f50d285efa85b846bc424905",
+      "bytes": 59830
+    },
+    {
+      "path": "public/data/elections/2014-lienchiang.json",
+      "sha256": "58f68e80ce9d81f5cf385e8cd304a3bae26555d8a72d52fc8ca8aa8d6e9a7966",
+      "bytes": 11025
+    },
+    {
+      "path": "public/data/elections/2014-miaoli.json",
+      "sha256": "a0fe76e64e1becb6a26e263e7e6e2a9322da98ac543fb16817155797d4ce5337",
+      "bytes": 118409
+    },
+    {
+      "path": "public/data/elections/2014-nantou.json",
+      "sha256": "470e7b92b0cbeae43ebb2c72118565b969e8d83a22d57f9aac6831f52d45d408",
+      "bytes": 194411
+    },
+    {
+      "path": "public/data/elections/2014-new-taipei.json",
+      "sha256": "8261af7a6431252e5cc3c96665433061f6c8ad58d9b2318387f4f5adfc020ca6",
+      "bytes": 459762
+    },
+    {
+      "path": "public/data/elections/2014-penghu.json",
+      "sha256": "6977bec7dc64bb94758ff880a36af7295cdd0f61a44236100c9a514d0e072515",
+      "bytes": 100150
+    },
+    {
+      "path": "public/data/elections/2014-pingtung.json",
+      "sha256": "ac69760f6b2eb738d38f8801b240bec05d92c4d76535df4dd30337a88b8a7c04",
+      "bytes": 102261
+    },
+    {
+      "path": "public/data/elections/2014-taichung.json",
+      "sha256": "813db971b8500989bccfaf8d1c9c76aa9e0073632523db21e370b4bbd6fb3a82",
+      "bytes": 689516
+    },
+    {
+      "path": "public/data/elections/2014-tainan.json",
+      "sha256": "c1a0a3c5d836957f6c258c3febd37eab9c749da86093e5b47d0dac9282a640f2",
+      "bytes": 171926
+    },
+    {
+      "path": "public/data/elections/2014-taipei.json",
+      "sha256": "d67b5652afd42106f3016b5fe7f4f86cd6d72364efff0d780f3a5315d8b12e1a",
+      "bytes": 1291344
+    },
+    {
+      "path": "public/data/elections/2014-taitung.json",
+      "sha256": "8f08a6b3cbfd1a3ffb0c032e9b70dce0d704bab7742136119131c1e488abb7b7",
+      "bytes": 79530
+    },
+    {
+      "path": "public/data/elections/2014-taoyuan.json",
+      "sha256": "43a342781834960ff9f26b80504ad14e676811508c6d51c0813bf053d6acbce3",
+      "bytes": 360397
+    },
+    {
+      "path": "public/data/elections/2014-yilan.json",
+      "sha256": "f82da6d33e01ea420f438e8cd66dd0f5df46d3312e2178ecaf1e66f17364fbab",
+      "bytes": 103990
+    },
+    {
+      "path": "public/data/elections/2014-yunlin.json",
+      "sha256": "748239da041b6f60fb06ea6036cc1beb19cf1ef18b5d7f1204f6754ecdc2af12",
+      "bytes": 193559
+    },
+    {
+      "path": "public/data/elections/2016-president.json",
+      "sha256": "835dbe97ba35f725350e04a7c3a55f46b83d0bebca100b6c3a82d0a76894ec7f",
+      "bytes": 2565072
+    },
+    {
+      "path": "public/data/elections/2018-changhua.json",
+      "sha256": "ce6f5ee18171385137c8dbaec789fb1a833626b28aefd8a77e8ea742d60aef66",
+      "bytes": 259043
+    },
+    {
+      "path": "public/data/elections/2018-chiayi-city.json",
+      "sha256": "35dab6755a7c7a711ca19acaadf11bca228522281f5563f4f7faac656ecf1ec3",
+      "bytes": 196930
+    },
+    {
+      "path": "public/data/elections/2018-chiayi.json",
+      "sha256": "12d9781a98702fe4efe54db43b6bd0bc5478665d33eeba2f5a98b026bdfb3360",
+      "bytes": 40728
+    },
+    {
+      "path": "public/data/elections/2018-hsinchu-city.json",
+      "sha256": "dd800b3873ccd72427525efa6d1290628862fdd91f54563fbd2274c5e3b33d67",
+      "bytes": 253094
+    },
+    {
+      "path": "public/data/elections/2018-hsinchu.json",
+      "sha256": "28250723f29aca027f3134d8c218ddfcdd69dda58af18d62d47190c874dd9f08",
+      "bytes": 357925
+    },
+    {
+      "path": "public/data/elections/2018-hualien.json",
+      "sha256": "4770325ddb1f1bad2893e9838ab1338d6fe00cbde8b82ced06c905b8c48694c8",
+      "bytes": 42353
+    },
+    {
+      "path": "public/data/elections/2018-kaohsiung.json",
+      "sha256": "ffbb25561610d89a798793c387a7621336be6492420587f3442dff3f16bb540d",
+      "bytes": 1111467
+    },
+    {
+      "path": "public/data/elections/2018-keelung.json",
+      "sha256": "9b298ab925d93864382a300ae9e83e3b3f97fc7e899e866b732591889e772cb2",
+      "bytes": 71704
+    },
+    {
+      "path": "public/data/elections/2018-kinmen.json",
+      "sha256": "dad9532986bb3134f48d810f11c192bcb9fe54ae2d0ca84d1e4d19afef92c9e2",
+      "bytes": 26565
+    },
+    {
+      "path": "public/data/elections/2018-lienchiang.json",
+      "sha256": "19760aa4cc7884cd8ff75205c1507e7b32f7bb160bfc4d6e31ae4d3cf47e2bea",
+      "bytes": 18873
+    },
+    {
+      "path": "public/data/elections/2018-miaoli.json",
+      "sha256": "66c7c029fd4d85796fea3f7673a1f0204c96ad63bbbee39d4b035e4c92c55571",
+      "bytes": 47157
+    },
+    {
+      "path": "public/data/elections/2018-nantou.json",
+      "sha256": "6880b2a34380a0c0db8679153e0d008320018a64c54344b9bfc597ce2b5964d6",
+      "bytes": 38810
+    },
+    {
+      "path": "public/data/elections/2018-new-taipei.json",
+      "sha256": "487582f4c41d8bd6d32863a3a66c985b47f76e2318658be613e024e88e136bf8",
+      "bytes": 1303934
+    },
+    {
+      "path": "public/data/elections/2018-penghu.json",
+      "sha256": "3679fb29899ba53caa58621f02ea812c0ac5366ffbe48c51802651c368455f4a",
+      "bytes": 43957
+    },
+    {
+      "path": "public/data/elections/2018-pingtung.json",
+      "sha256": "87cdf5701d49007ff1aa2a61bf52ee8e1a2fba8494e1a6f42e98e6cd5b3a4cee",
+      "bytes": 57991
+    },
+    {
+      "path": "public/data/elections/2018-taichung.json",
+      "sha256": "09d4ea34dfaaaf92724b5e16a015d778fabc913a2becdc9e09231691d4d8abd5",
+      "bytes": 1318591
+    },
+    {
+      "path": "public/data/elections/2018-tainan.json",
+      "sha256": "38cceb3c5db31a767ada6673bdbed6d34180e5418fde1feb7af83974d60eb33a",
+      "bytes": 908793
+    },
+    {
+      "path": "public/data/elections/2018-taipei.json",
+      "sha256": "b1445cca1b3a5db0fbe187dc195d45749670376d7234bc6dbc05d1e14a800bb6",
+      "bytes": 1502616
+    },
+    {
+      "path": "public/data/elections/2018-taitung.json",
+      "sha256": "36baeeed584d403a7a30f4eb84ee781b14b27e5492eca2ad1d56d5f6a04de687",
+      "bytes": 68015
+    },
+    {
+      "path": "public/data/elections/2018-taoyuan.json",
+      "sha256": "ffe7682001025e57fae7a7a05265f53dc1526b647f9c84a5839c11b5814b6f44",
+      "bytes": 449517
+    },
+    {
+      "path": "public/data/elections/2018-yilan.json",
+      "sha256": "45a1edc13ca4b6eb2d74abc5639f071ce388acd878fa7b718d8608768c9bccd6",
+      "bytes": 188023
+    },
+    {
+      "path": "public/data/elections/2018-yunlin.json",
+      "sha256": "45e2f866c44b5af000f5b822981e67f737cb2b732b5667f069661b5790c2274b",
+      "bytes": 51362
+    },
+    {
+      "path": "public/data/elections/2020-president.json",
+      "sha256": "a0640d3dcc31ff7d7e53b2561f6102247cc1e3927f05a3234b36c3cc9c8f636d",
+      "bytes": 7959508
+    },
+    {
+      "path": "public/data/elections/2022-changhua.json",
+      "sha256": "23e24fc0b7d7ab228bd5534e49f909c605307fcbc3a44093839a1f3cddcb25c9",
+      "bytes": 9747
+    },
+    {
+      "path": "public/data/elections/2022-chiayi-city.json",
+      "sha256": "cc28ad191d099a8e1205972e27ed28f10c028d910b5181a466467430366b0bbf",
+      "bytes": 23569
+    },
+    {
+      "path": "public/data/elections/2022-chiayi.json",
+      "sha256": "ba7409a6d7da877996d7bc74d7c52e147cc28eba0af8ded6cfaea9bbf70b3aa0",
+      "bytes": 20787
+    },
+    {
+      "path": "public/data/elections/2022-hsinchu-city.json",
+      "sha256": "2e7452cd95b2a0b7b779e6fe48711ec755671992653e80fc37ed563bd406b2e5",
+      "bytes": 586441
+    },
+    {
+      "path": "public/data/elections/2022-hsinchu.json",
+      "sha256": "c650145850ce1ebe81c497fba9d617d1e18aacf3743ae839182377e537547baf",
+      "bytes": 10024
+    },
+    {
+      "path": "public/data/elections/2022-hualien.json",
+      "sha256": "750f4d077b771a526884aced69b7e935628a5f888da37d9ac762f3dc068df0fe",
+      "bytes": 42886
+    },
+    {
+      "path": "public/data/elections/2022-kaohsiung.json",
+      "sha256": "2eee822b14fdbdf8df06e5cb752e4ee0c72244e57f007634104a47bd2c6cc729",
+      "bytes": 220217
+    },
+    {
+      "path": "public/data/elections/2022-keelung.json",
+      "sha256": "d7d7b2982d1facb193e95bbb7c515f76382d6658d9a9b4a97fce2653f8086b81",
+      "bytes": 233918
+    },
+    {
+      "path": "public/data/elections/2022-kinmen.json",
+      "sha256": "1e43f7c03373c4afe86ab2a725d290dd47559bf38bb9f1e82043011d0a296d03",
+      "bytes": 57679
+    },
+    {
+      "path": "public/data/elections/2022-lienchiang.json",
+      "sha256": "5705c199e20f7a980a6c6c46a5d1d54a4fff975c409051fa641eed3a7aae1ef2",
+      "bytes": 191
+    },
+    {
+      "path": "public/data/elections/2022-miaoli.json",
+      "sha256": "babc51a2cbf265a16f96b61dd6502f75234bc86d68f3fbe4e7e983ffeab54a68",
+      "bytes": 166487
+    },
+    {
+      "path": "public/data/elections/2022-nantou.json",
+      "sha256": "fc271c39151990e3602ca12985aaf7792abc5027c80873f50491724705c87fa9",
+      "bytes": 69838
+    },
+    {
+      "path": "public/data/elections/2022-new-taipei.json",
+      "sha256": "1e0e4cc1640d1b8f9ef10f5e4e5576a8eef65298837a32f7a2a4fbe4a09e6b98",
+      "bytes": 306336
+    },
+    {
+      "path": "public/data/elections/2022-penghu.json",
+      "sha256": "e59932a70270caff78ba563464e8fa2da830f3ef247f0ba8e80182e4cc2e95bc",
+      "bytes": 40531
+    },
+    {
+      "path": "public/data/elections/2022-pingtung.json",
+      "sha256": "0dbba56661c8684bf4d303bd405d481abff22b435f609e5f3ce091486b247121",
+      "bytes": 104935
+    },
+    {
+      "path": "public/data/elections/2022-taichung.json",
+      "sha256": "2ca1fa471499ed9eeab6662f8dd11fc502d223a57ecb50085a9c40e8935b8e83",
+      "bytes": 634369
+    },
+    {
+      "path": "public/data/elections/2022-tainan.json",
+      "sha256": "0f78a7781b8d0dc1b768c800e9bab82492b561baa8c9706568109ed9c937d372",
+      "bytes": 282457
+    },
+    {
+      "path": "public/data/elections/2022-taipei.json",
+      "sha256": "315c2437724137d36291cb015d8f1f5987ce1a3adb90feba73f3defc60af3836",
+      "bytes": 2064721
+    },
+    {
+      "path": "public/data/elections/2022-taitung.json",
+      "sha256": "74c0a08463345c91511bf9b88f24907274e34265f9f486d2ed05ed3d315a4e7b",
+      "bytes": 9757
+    },
+    {
+      "path": "public/data/elections/2022-taoyuan.json",
+      "sha256": "b4ea438fd245df0a0f1a9a60095e778d6388ac0ccb3e1adc2448b4181c0dc0f0",
+      "bytes": 1204842
+    },
+    {
+      "path": "public/data/elections/2022-yilan.json",
+      "sha256": "70d877ee0e59e0ebf51f34b736add62fe6c316693f0fa5d9d547939edeeb3190",
+      "bytes": 112863
+    },
+    {
+      "path": "public/data/elections/2022-yunlin.json",
+      "sha256": "846388b6ab66c9761ca99a7ef238ffc092766a67204f4798a018d85f6a6a0b9b",
+      "bytes": 87111
+    },
+    {
+      "path": "public/data/elections/2024-president.json",
+      "sha256": "21921cb200fb5aac4bd0d00c0534378631997f6068dbfb5802987b5d9d17bcd9",
+      "bytes": 11621238
+    },
+    {
+      "path": "public/data/elections/2026-changhua.json",
+      "sha256": "cf231fc6500d9d4430eb65ebdc67382c54e286a7e2658392311b9aa01340aa8f",
+      "bytes": 135567
+    },
+    {
+      "path": "public/data/elections/2026-chiayi-city.json",
+      "sha256": "7f1efd0417f359f57edfbafdcdb22b83bda1dc2969a312b56e5aa2fdedacd735",
+      "bytes": 78001
+    },
+    {
+      "path": "public/data/elections/2026-chiayi.json",
+      "sha256": "57a9871acb84e76a6df66a8035f78301c2486aa6c2935485eb36cb329ec979c5",
+      "bytes": 20667
+    },
+    {
+      "path": "public/data/elections/2026-hsinchu-city.json",
+      "sha256": "3c3978c3e695042023ba58465e162cdcec2508e4ff12786f571358a6a89e3f8c",
+      "bytes": 105734
+    },
+    {
+      "path": "public/data/elections/2026-hsinchu.json",
+      "sha256": "d88bf952db48bf61c333b4791eef8abb25403e256677fb83f74ca97b1a734cae",
+      "bytes": 644563
+    },
+    {
+      "path": "public/data/elections/2026-hualien.json",
+      "sha256": "003231b370d9461ddbaeeebae01ab896f4fc405df3afa5196e3fd78fb07ba4c8",
+      "bytes": 210851
+    },
+    {
+      "path": "public/data/elections/2026-kaohsiung.json",
+      "sha256": "d4738901b1e652b39269ddc34ac3f1b5efa4b0761f9e606dbddbb9875cae188f",
+      "bytes": 851951
+    },
+    {
+      "path": "public/data/elections/2026-keelung.json",
+      "sha256": "ff107e0d081022a0e3171afd4380c02587d07b7a37362a5f2e18d0c302c4bf60",
+      "bytes": 227480
+    },
+    {
+      "path": "public/data/elections/2026-kinmen.json",
+      "sha256": "d0517efaf20ae05ac74a9fb06b9571e3d9e01dbd139ee48fe4658d7b252d5dc1",
+      "bytes": 62474
+    },
+    {
+      "path": "public/data/elections/2026-lienchiang.json",
+      "sha256": "753e2297663f08f7bb4db487ddde0b72e72c4475728d3f04cda74843d7f358a2",
+      "bytes": 190
+    },
+    {
+      "path": "public/data/elections/2026-miaoli.json",
+      "sha256": "df2917904920076185d215bc80d337aedeab60e1b8a8e8dbc84a6f44c448237c",
+      "bytes": 186
+    },
+    {
+      "path": "public/data/elections/2026-nantou.json",
+      "sha256": "aef052b7324fb5649986592c55ee1a96fcfc800926ecad823fe3715a2d6c9dc0",
+      "bytes": 4505
+    },
+    {
+      "path": "public/data/elections/2026-new-taipei.json",
+      "sha256": "af308d71804132a6197e47dd6f77984a669514f32f774fed8e6ca71314eed2ed",
+      "bytes": 898944
+    },
+    {
+      "path": "public/data/elections/2026-penghu.json",
+      "sha256": "87d316c8b9d7671f2dcbc4bc64dd6ddfbd8382678c5672e2d0b6505a08195db8",
+      "bytes": 63428
+    },
+    {
+      "path": "public/data/elections/2026-pingtung.json",
+      "sha256": "9927d657cd4ef29aa6e4a3f25715009694f351898ea66a7a9106493ac55ccbd6",
+      "bytes": 188
+    },
+    {
+      "path": "public/data/elections/2026-taichung.json",
+      "sha256": "64795b6b16272f95485cdfd1c19c91ffdd38f4867758006656704f32161fecc4",
+      "bytes": 416972
+    },
+    {
+      "path": "public/data/elections/2026-tainan.json",
+      "sha256": "4f0bf5ee2d09dcb7a299a84c9505a7f5ff11065645bbbb30492bc24792605b34",
+      "bytes": 366367
+    },
+    {
+      "path": "public/data/elections/2026-taipei.json",
+      "sha256": "2593c1bba93bf6074bdffd2622ef675cfad075ac728dbc3344b271f33f8fe541",
+      "bytes": 653235
+    },
+    {
+      "path": "public/data/elections/2026-taitung.json",
+      "sha256": "07e725711ed3331c389ecab521bfc8419b5b95599a2012b365f3d4297dcba555",
+      "bytes": 41514
+    },
+    {
+      "path": "public/data/elections/2026-taoyuan.json",
+      "sha256": "d762c75dce57f0876c045fbf4f7bacb76cce59c4e3a7b3e0bd0869335fb21eb4",
+      "bytes": 164378
+    },
+    {
+      "path": "public/data/elections/2026-yilan.json",
+      "sha256": "adac41de687a75a482066ab4bb6933890918fd5164ba3e539a14a9c7a98daca8",
+      "bytes": 143928
+    },
+    {
+      "path": "public/data/elections/2026-yunlin.json",
+      "sha256": "7728869c06e7ed7bffd61000d4fe9983a636e0a45c11de26d6b9272b28305cae",
+      "bytes": 22301
+    },
+    {
+      "path": "public/data/elections/2026-zhubei.json",
+      "sha256": "152f0cd78f362517f41d8f7f875be7ef1b35b029239821aff531539f5ae36e48",
+      "bytes": 100950
+    },
+    {
+      "path": "public/data/verified-source.json",
+      "sha256": "830dd59cb21391cfdad3b415a5ba195a3663e484797fd4b0aaf228590797502c",
+      "bytes": 37088287
+    },
+    {
+      "path": "public/data/verified.json",
+      "sha256": "8150ba9b5446acc64c78b633bd73fbd97f4cddca4ac25987a36f33c060b30a8f",
+      "bytes": 52485475
+    },
+    {
+      "path": "requirements-update.txt",
+      "sha256": "3383724d93573a0148de12e9ee7ae443a509549a07bdf9136bca30d51f3ffb44",
+      "bytes": 69
+    },
+    {
+      "path": "scripts/2026-election-config.mjs",
+      "sha256": "0a78b0bacf27f6be257f4d75718dda02a9588ff934be2ec9915020fc9eb405b0",
+      "bytes": 3061
+    },
+    {
+      "path": "scripts/2026-official-results.mjs",
+      "sha256": "703fbd04089e4b187e5da9aa068f96d4a165fa70de7bc855a7b8ae4d1fc4bd77",
+      "bytes": 9956
+    },
+    {
+      "path": "scripts/2026-poll-audit.mjs",
+      "sha256": "07fc28d9cbf16f90ed4a97458c9d12dffa5948553b9b0b5d862f9edd64db4146",
+      "bytes": 9028
+    },
+    {
+      "path": "scripts/2026-poll-review.mjs",
+      "sha256": "caa066b47273f3764fa46abb3d356b708143ebb12442ce45926c22810eb25d29",
+      "bytes": 7421
+    },
+    {
+      "path": "scripts/assemble-source-parts.mjs",
+      "sha256": "777fc6dc8f33eb59cd107e7f387345daace5d8ac9422f58896e980166dcaf1df",
+      "bytes": 3400
+    },
+    {
+      "path": "scripts/build-runtime-data.mjs",
+      "sha256": "92cd0a0b26143792c71e7d5e7dc4bd16a9a0a215b9ff2f2ede559c1376d0adc4",
+      "bytes": 2862
+    },
+    {
+      "path": "scripts/check-public-bundle.mjs",
+      "sha256": "47e427e81e0701e8e239880ac8d3ec8903135bb2d24b5d2259f1198296b840ac",
+      "bytes": 6281
+    },
+    {
+      "path": "scripts/collect-2026-index.mjs",
+      "sha256": "f9b4644c999a2e742be0719528df0b8ca19a4e710ec482d307ea4909e854dd10",
+      "bytes": 6317
+    },
+    {
+      "path": "scripts/collect-2026-official-results.py",
+      "sha256": "7879f3acc1b3d9aef92ebbf3c347da6f4d00e655eba5945ec457281521f1ef63",
+      "bytes": 8857
+    },
+    {
+      "path": "scripts/collect-local-history-official.mjs",
+      "sha256": "9695bd4fb4db70830c9e66ed7a434d9e192917fe9df9a7a9c851a09da806c797",
+      "bytes": 5228
+    },
+    {
+      "path": "scripts/expand-verified-polls-20261017.mjs",
+      "sha256": "bc4391dd5ec3b9ec44989c8670229919aa4613dbf5d064d5fa822c262cd0c89d",
+      "bytes": 12592
+    },
+    {
+      "path": "scripts/extract-2026-index.py",
+      "sha256": "f9b9e36c06af116e048c0c5d55c12dc55c194773983bce70b42488ea0cd219f7",
+      "bytes": 5401
+    },
+    {
+      "path": "scripts/generate-search-assets.mjs",
+      "sha256": "cc84e344432a47e5d8fcd27cafaf93fb4454dbec9aa5faac847ca46eb826d7af",
+      "bytes": 2609
+    },
+    {
+      "path": "scripts/import-2026-polls.mjs",
+      "sha256": "247826d52c5246f77da505d3492783009fd813c5027505bc69a8e59baf242840",
+      "bytes": 20278
+    },
+    {
+      "path": "scripts/import-historical-polls.mjs",
+      "sha256": "8e70632dfae038dbba193170ee6d150eb0f888e8dbe359138470e4bc49aa2220",
+      "bytes": 31952
+    },
+    {
+      "path": "scripts/import-local-election-history.mjs",
+      "sha256": "332ed3aa2b4ed0bb06c3a7e5c0b79649385f89260600b40ae86794e7631d8fb9",
+      "bytes": 14528
+    },
+    {
+      "path": "scripts/import-poll-gap-supplement.mjs",
+      "sha256": "739419c5779af1139161163a89dfbdf2def54a414cb89709a3f1e8ac773fa8ec",
+      "bytes": 44310
+    },
+    {
+      "path": "scripts/import-verified-data.mjs",
+      "sha256": "033d63e0a1f27059df8773714a43dcd5acd721cd65c6163a68317d5ae3180e58",
+      "bytes": 10569
+    },
+    {
+      "path": "scripts/import-wiki-2024.mjs",
+      "sha256": "6362e61e3f5790da7559f78cb365aef973744a004ca68703b212cd1078295392",
+      "bytes": 16863
+    },
+    {
+      "path": "scripts/poll-publication.mjs",
+      "sha256": "c38307196f73d1b4c2a2c1cf6d7a87799504ada101f488fcd49ef601b0b3ddd5",
+      "bytes": 4516
+    },
+    {
+      "path": "scripts/prepare-sites-build.mjs",
+      "sha256": "b6a6adaa4fab3234676116dd1c9cb6611275ab9d92dd26f5bf402393e3744bf6",
+      "bytes": 910
+    },
+    {
+      "path": "scripts/write-data-file.mjs",
+      "sha256": "351ddbe3f8c3e1368432dfb1eb263b58af2979266c32b85a8bfd917528a8cd3e",
+      "bytes": 1637
+    },
+    {
+      "path": "source-data/2026-official-results.json",
+      "sha256": "6aabd1ddc599e9c46719ae237f65bcde0e93a8f52fcf00e7b5b68fd9838411b7",
+      "bytes": 33780
+    },
+    {
+      "path": "source-data/2026-poll-audit.json",
+      "sha256": "1fba349e8af58b4681119af4afbc64b3087bb78831f61a83a39dd1b9e25d23ec",
+      "bytes": 187006
+    },
+    {
+      "path": "source-data/2026-poll-gap-research.json",
+      "sha256": "7e0e527fca129fa862c874a8d860136638fd8d12808db1e00b2efb2a5098acce",
+      "bytes": 12772
+    },
+    {
+      "path": "source-data/2026-poll-index.json",
+      "sha256": "8f306be9b5f31534ee9629331eff64498d2e92acfa2ea0d844df567ea5642c0a",
+      "bytes": 146452
+    },
+    {
+      "path": "source-data/2026-poll-supplement.json",
+      "sha256": "e09726b23c321db6fff5fea61715175c801a770afc45d181bc82405640cc91c3",
+      "bytes": 34776
+    },
+    {
+      "path": "source-data/2026-primary-checks.json",
+      "sha256": "9538a7c140cd951225fe0eafe9c5ed3659ded765c3d4221a6f34211477660dcf",
+      "bytes": 9900
+    },
+    {
+      "path": "source-data/2026-question-ids.json",
+      "sha256": "330b927db4080dd6784c0aba871d0e3b33ccd7b7ed48e3d4bb25f1765ac7a6ce",
+      "bytes": 32627
+    },
+    {
+      "path": "source-data/2026-zhubei-primary.json",
+      "sha256": "49e6c0f7dc7fa0b46411beb24c5a152e8e6f9a84cae5d91de82a274f2daa96e3",
+      "bytes": 6756
+    },
+    {
+      "path": "source-data/audited-source.json",
+      "sha256": "830dd59cb21391cfdad3b415a5ba195a3663e484797fd4b0aaf228590797502c",
+      "bytes": 37088287
+    },
+    {
+      "path": "source-data/historical-poll-index.json",
+      "sha256": "fba418db70ea336d0b85f9b391ac3185befe731d16ed96ac5013b1d943fbdaf8",
+      "bytes": 15278948
+    },
+    {
+      "path": "source-data/local-history-2014.json",
+      "sha256": "8fc75bc5bdfd37186ef6485d01e62c9ec14c3ee3ad6fdb5e3a3c007e98ef0fb0",
+      "bytes": 1042058
+    },
+    {
+      "path": "source-data/local-history-2018.json",
+      "sha256": "4543803a7622d467d1cd49cc62e2b70a2d1bacfd6ffadbb8ce909d1173c7820d",
+      "bytes": 1520257
+    },
+    {
+      "path": "source-data/local-history-2022.json",
+      "sha256": "98a31a0e8198282aee5449ec53fbe27c0df587c5acef70b47fb989a4e8ee6bbb",
+      "bytes": 1115224
+    },
+    {
+      "path": "source-data/local-history-official.json",
+      "sha256": "f815e820dc5d41f92f192bc40c8cff35ec9bf326af6c925a1fc53d382f1a92d1",
+      "bytes": 148470
+    },
+    {
+      "path": "source-data/parts/01.json",
+      "sha256": "e4de6712489f6103c786e88d9ba763a4a53e0ba274510d754a4438e265d361ea",
+      "bytes": 48978
+    },
+    {
+      "path": "source-data/parts/02.json",
+      "sha256": "f6b91c61f98c9d88d9d6467d8de25a92fc7fb2782acdcc0b08a4c43e67156aeb",
+      "bytes": 3899
+    },
+    {
+      "path": "source-data/parts/03.json",
+      "sha256": "a3e53d7c2fe79db95d268620c74a3aef21a86d8a0fd1954364225e804f0ac5ae",
+      "bytes": 3844
+    },
+    {
+      "path": "source-data/parts/04.json",
+      "sha256": "86352c39e02f820f4d9e5e5bbb85b3115d6d177aacf98ef67e82712199d91fb8",
+      "bytes": 4551
+    },
+    {
+      "path": "source-data/parts/05.json",
+      "sha256": "40275ddbded1462dd29067ed53ce8d63504967931557154b6528612915aa1abd",
+      "bytes": 5146
+    },
+    {
+      "path": "source-data/parts/06.json",
+      "sha256": "9aa72254243d147ec1ec05dfeaede6dd5f235e51122c5498bbb10b252de23900",
+      "bytes": 4456
+    },
+    {
+      "path": "source-data/parts/07.json",
+      "sha256": "ff5f27585c2ee4dbc63f2d565d30df02c919eb679024c7860b77393987858838",
+      "bytes": 5407
+    },
+    {
+      "path": "source-data/parts/08.json",
+      "sha256": "3bc56affc950ee4ce215341e7ab4d221f6d8d02d988dbd0342f665dd5bcd0b0f",
+      "bytes": 4150
+    },
+    {
+      "path": "source-data/parts/09.json",
+      "sha256": "6c421e5bc2369ead1e3b104b5cad2eaeb28763129da82570be89eb47089b4b63",
+      "bytes": 8415
+    },
+    {
+      "path": "source-data/parts/10.json",
+      "sha256": "c7b40caf69077fab9f95433cc4f00d975754fcd46b7293ac39778e1a797a3585",
+      "bytes": 9713
+    },
+    {
+      "path": "source-data/parts/11.json",
+      "sha256": "3a7f40b19132038d0dbb7154f03a1bde9f38260bf7d9ebaa3a0764539d105c6e",
+      "bytes": 10814
+    },
+    {
+      "path": "source-data/parts/12.json",
+      "sha256": "194bacc8b35ff3225598e54163da86de3f01a276887d75df52633a021f7a46dd",
+      "bytes": 7323
+    },
+    {
+      "path": "source-data/parts/13.json",
+      "sha256": "41b54553ca6f3478aa0c1d95274394a2627a0ab915b808fd7f6e2a390314d0cc",
+      "bytes": 5562
+    },
+    {
+      "path": "source-data/parts/14.json",
+      "sha256": "bfdd8367d4bf4f62f676fb92b752698eb13495008a2e70c4b72bd56db5eff51a",
+      "bytes": 8962
+    },
+    {
+      "path": "source-data/parts/15.json",
+      "sha256": "21c894e5a4496b9c87ad3c3f00287a81aaeaf5a836128060424497d759812a23",
+      "bytes": 27138
+    },
+    {
+      "path": "source-data/parts/16.json",
+      "sha256": "ca5776c384d07593ca6a6ad37044eb3044211bdc1a6f458f32e39af64fcaf23b",
+      "bytes": 1211874
+    },
+    {
+      "path": "source-data/parts/17.json",
+      "sha256": "10669947ffc6943d9f814ec8dd78ec6e5286b8d55cefa7990778e7384b02bfe3",
+      "bytes": 9632990
+    },
+    {
+      "path": "source-data/parts/18.json",
+      "sha256": "26d5bb621dc9bedb977b317492c65467f1da7cd93462c5e54de6ebafa01dea37",
+      "bytes": 5329910
+    },
+    {
+      "path": "source-data/parts/19.json",
+      "sha256": "8b880c1c94756c15e243fe30319b019a6d69db477748ba34a48fa37c8b25a262",
+      "bytes": 310325
+    },
+    {
+      "path": "source-data/parts/20.json",
+      "sha256": "f9dcd40c69b3599c2764901b9647ec9a5a769dcea95034dc1faaceaf8f532729",
+      "bytes": 25583
+    },
+    {
+      "path": "source-data/parts/21.json",
+      "sha256": "956622c220efa4e723c75f35e5b25a7c754017280e9078c5e3788e2573154bd6",
+      "bytes": 372295
+    },
+    {
+      "path": "source-data/parts/22.json",
+      "sha256": "6d2610dcd0b4dfa708266e3a2e496af90d427c625f6dc828d4827dbc23769310",
+      "bytes": 812985
+    },
+    {
+      "path": "source-data/parts/23.json",
+      "sha256": "2c9ccbf5d35234643edb9e14ff3d6838e0629a6c267c9e226f36ffc29b5f8d2d",
+      "bytes": 122224
+    },
+    {
+      "path": "source-data/parts/24.json",
+      "sha256": "fee5f13338505d8beb46e827bc849a6c6e84ece1605bf2fbac98d5e8ca835d3a",
+      "bytes": 3785809
+    },
+    {
+      "path": "source-data/parts/25.json",
+      "sha256": "b47a4521257c369f72d9773402d05f447ce48f70504676b7bf675155943f236e",
+      "bytes": 186339
+    },
+    {
+      "path": "source-data/parts/26.json",
+      "sha256": "2c1fee1d4d3ebe63e72f9652439f687f486b39c235ba52308eb16057b816d98e",
+      "bytes": 16541
+    },
+    {
+      "path": "source-data/poll-gap-supplement-20261027.json",
+      "sha256": "7c203400331677d3411bf96284b1e8f26ca7dedb7fd398eed4389c9d7f43566d",
+      "bytes": 13151831
+    },
+    {
+      "path": "source-data/poll-update-20261105.json",
+      "sha256": "5f499582030f3e69ff2a6d09992d706626816a5a334d02a307dde72d8558b96a",
+      "bytes": 60421
+    },
+    {
+      "path": "source-data/poll-update-20261129.json",
+      "sha256": "b84709e40e280bca948844ad0e5c2df289b521d4290e00539d6dcc900667fb45",
+      "bytes": 169711
+    },
+    {
+      "path": "source-data/poll-update-reviews.json",
+      "sha256": "494caff5d4132bbda2065b321931fa2e187dd7d47ab1c671cb21db10a13149e9",
+      "bytes": 167095
+    },
+    {
+      "path": "source-data/wikipedia-2024-index.json",
+      "sha256": "7469aeda70a0629c73d07e180038db8965c551b94d977deb10ed0f8f57b649b6",
+      "bytes": 35828
+    },
+    {
+      "path": "src/App.jsx",
+      "sha256": "bd913d110bb016a6be86f784699ef6292de9a0dfc6f3c08c2c0fdad03dafa481",
+      "bytes": 38196
+    },
+    {
+      "path": "src/CandidateAvatar.jsx",
+      "sha256": "a11d89fd465b33342788fc73fca3bfa817a28bb7fdf253905f611132a8056982",
+      "bytes": 978
+    },
+    {
+      "path": "src/ChartTooltip.jsx",
+      "sha256": "21fc1bbafb88036629d98b368806c23254db1e901f16c973910f1e652dfe6e65",
+      "bytes": 4077
+    },
+    {
+      "path": "src/Comparison.jsx",
+      "sha256": "9e9795a53982250d6386b594c08f134a19633da7517cddf5c4477b3da47bfe23",
+      "bytes": 4175
+    },
+    {
+      "path": "src/ComparisonDetails.jsx",
+      "sha256": "435ef558eab80c59d2567d1141b3b6bf6943339546d4b42067aac6d8ad5baecd",
+      "bytes": 7677
+    },
+    {
+      "path": "src/Detail.jsx",
+      "sha256": "428349d29ae582d75f488615cdf239a07c422ffaa371575f54d681f6972773bb",
+      "bytes": 9350
+    },
+    {
+      "path": "src/DirectionChart.jsx",
+      "sha256": "27532254f6f1cd50b5a9256b7cdb2a839c0922c665ec9c013de2b3a08786a870",
+      "bytes": 14791
+    },
+    {
+      "path": "src/ElectionNavigation.jsx",
+      "sha256": "87aa593333f39c4e28c7e89912eb74bc91b18de19032699742b08ff689857e26",
+      "bytes": 2650
+    },
+    {
+      "path": "src/ErrorDirection.jsx",
+      "sha256": "b42412fbec0be0e86fc5894e28abed8ed4995b30ab29650c06753754bb0fc067",
+      "bytes": 7008
+    },
+    {
+      "path": "src/GitHubLinks.jsx",
+      "sha256": "912621b2f6ef909322ddd3f01a26a2775a20e4f244bfbb940f0ade95fc2b64a6",
+      "bytes": 1141
+    },
+    {
+      "path": "src/InformationDialog.jsx",
+      "sha256": "74a650196edaeab66eab8e239929e75f31ecb0398fa9ecf1d2dc28db42ffff0e",
+      "bytes": 26411
+    },
+    {
+      "path": "src/Inspector.jsx",
+      "sha256": "d2a06a3318bf709fc9a815d94582a5acfd156795b6bcbff863c17bdeb316c0ed",
+      "bytes": 4188
+    },
+    {
+      "path": "src/InstitutionFilter.jsx",
+      "sha256": "e9871ed7c47691400581002eb992c39dbe65cd77b2a34a1aa61b628d598d697e",
+      "bytes": 4458
+    },
+    {
+      "path": "src/MaeHistogram.jsx",
+      "sha256": "c84fb41a7a7d4b6cdfa877852f5650c16616247e77e0827afa310018428b967f",
+      "bytes": 10597
+    },
+    {
+      "path": "src/OfficialResult.jsx",
+      "sha256": "ef976bcc6cd8b424fb7878507103d5a2fa5828ce16895ffe6723e74872f632de",
+      "bytes": 5101
+    },
+    {
+      "path": "src/Pagination.jsx",
+      "sha256": "02ad0770b98b2726c9af5f4126482b5e9625249f321670eaad3783bfd5471c53",
+      "bytes": 1139
+    },
+    {
+      "path": "src/PollChart.jsx",
+      "sha256": "2913c8a01bcead668c259f4cda84e3f55e1c0c36325c7585d784aaaa5cfcbcc2",
+      "bytes": 52138
+    },
+    {
+      "path": "src/PollPlayback.jsx",
+      "sha256": "9642e6eb9c4707450e92945d601feb0bdec412ca66127cf50c6c3b8d77dac733",
+      "bytes": 9766
+    },
+    {
+      "path": "src/PollPlaybackOverlay.jsx",
+      "sha256": "8f31833348d8796a57f00de2f8fae5f276aa42cd6381e7b518fb31c184e9fe68",
+      "bytes": 25283
+    },
+    {
+      "path": "src/PollTable.jsx",
+      "sha256": "e40e52c759668c5cf0d4b5fd06b816240e90f3d4e4e16d126a0e47b642d6b9e4",
+      "bytes": 10410
+    },
+    {
+      "path": "src/SiteInformation.jsx",
+      "sha256": "946d1ae60a4cbc983638561d6a4db1ce896e320b200663da484b0be72fcfe9cc",
+      "bytes": 4614
+    },
+    {
+      "path": "src/VerificationEvidence.jsx",
+      "sha256": "dd0d688fa5ecc92c2f8c9ef97355cafae51e5093a020bd52a9646f53c6e72d97",
+      "bytes": 4281
+    },
+    {
+      "path": "src/candidate-portraits.mjs",
+      "sha256": "ae9cad4aa2dd4551154a708304099cc6290b3f2756dbb0974db1408824bf18ae",
+      "bytes": 93298
+    },
+    {
+      "path": "src/chart-hover.mjs",
+      "sha256": "7b095c9f904ce360e833b5e01ba9170470afa188dc08a46bca7000a62ff8ab8b",
+      "bytes": 6248
+    },
+    {
+      "path": "src/chart-model.mjs",
+      "sha256": "02dd17972a7eb8ece1767e2f37630ef0be6b61ce552f2557dce531837a356e19",
+      "bytes": 37463
+    },
+    {
+      "path": "src/chart-tooltip-position.mjs",
+      "sha256": "35ebb0567270c8e58d3c32642a3edf851d25971ef047746fea118ba8132d601a",
+      "bytes": 1337
+    },
+    {
+      "path": "src/chart-viewport.mjs",
+      "sha256": "7e3aa836a4f4becd04ab50eec6dc4bc99348959d8131c397e5b087dd85f02de0",
+      "bytes": 8126
+    },
+    {
+      "path": "src/domain.mjs",
+      "sha256": "038fc7410df5de147134ab8dc44206a271e2b75acfbd0e00ccdf903d1081777c",
+      "bytes": 29584
+    },
+    {
+      "path": "src/election-navigation.mjs",
+      "sha256": "7be76f25887ad409a5ea6e3ff2925d10523554b606431cafb85cce750a20ada7",
+      "bytes": 1586
+    },
+    {
+      "path": "src/error-direction.css",
+      "sha256": "252536aec55ec2c5d01b1bacf2dd39d96069dae4ec531d487e233cf96e6f0ddf",
+      "bytes": 5678
+    },
+    {
+      "path": "src/error-direction.mjs",
+      "sha256": "0e566348d8f7d47a7d2494d17df5beadd3761925d8b8c9a4cb9434d6365ac4dc",
+      "bytes": 4654
+    },
+    {
+      "path": "src/executor-identity.mjs",
+      "sha256": "26d278b5d5cd52032025e461a6343688f302499de7e885be422690d20e183268",
+      "bytes": 8001
+    },
+    {
+      "path": "src/github.mjs",
+      "sha256": "b8a118d395395ed96f5328cda2b04910a0e38cee3046ba716c75f4bbef02f725",
+      "bytes": 1020
+    },
+    {
+      "path": "src/institution-model.mjs",
+      "sha256": "8e7532ac2fb345259bcf550a5bf3ac3e8a4f8a2450ce6c85d5bf3523b1a2f0b4",
+      "bytes": 4230
+    },
+    {
+      "path": "src/load-data.mjs",
+      "sha256": "11170ba1745fdfc6f97d613ffc44a20904fc72a9ee5499db0ca853b369605155",
+      "bytes": 4809
+    },
+    {
+      "path": "src/main.jsx",
+      "sha256": "832f752c6b6a454a26dbc4f2654f5bd633f2b103516c8c0abac648308c133a7e",
+      "bytes": 242
+    },
+    {
+      "path": "src/pagination.mjs",
+      "sha256": "c9724b12d754b36c8b5b19aa02aaedba33f14b7d7a8f4e63de818b69fb7340e5",
+      "bytes": 182
+    },
+    {
+      "path": "src/panel-layout.mjs",
+      "sha256": "b3e4200048822ac05aa8ae724d7cb5ec4cc625f9f2262a517949968592415e6e",
+      "bytes": 1006
+    },
+    {
+      "path": "src/party-logo-data.mjs",
+      "sha256": "21e446238bdd076012b2e594f7d7ec9af65f9c1657d070815c7e2aa30d960a93",
+      "bytes": 14085
+    },
+    {
+      "path": "src/playback-model.mjs",
+      "sha256": "4e28e1335cae26d9d4dce78807b04a8b42e3efcc3325981edf6313a369be0615",
+      "bytes": 5478
+    },
+    {
+      "path": "src/playback-motion.mjs",
+      "sha256": "9726b39d7bfbe93ac68b8c6a37c45bddcbb61e0a18f1219c1b0542e63d18c7bb",
+      "bytes": 4255
+    },
+    {
+      "path": "src/playback-overlay.css",
+      "sha256": "f17cb9b82b16b6209061f780ae6f6df0d6f6ae04a1ab5d6c05a27177953ce4e6",
+      "bytes": 984
+    },
+    {
+      "path": "src/publisher-brand.mjs",
+      "sha256": "37d7a10ad32d39d2d91ff7e0877067dca93684870b687ab31c42711bb2d99846",
+      "bytes": 9141
+    },
+    {
+      "path": "src/publisher-labels.mjs",
+      "sha256": "9bb4336296dc889c013f5adff88c7f9ea01da8c557bce5d87efd1f9d501b37a2",
+      "bytes": 4793
+    },
+    {
+      "path": "src/result-model.mjs",
+      "sha256": "aa335f2c778fba3f777ac7f461fd9fd4f9ab4d03f766c0e31e68e92666ed6f1d",
+      "bytes": 2456
+    },
+    {
+      "path": "src/seo-metadata.mjs",
+      "sha256": "69135bcc83f460835d97ff8ea36bb6c2007080c45be18f9759c80484f7a9e630",
+      "bytes": 3885
+    },
+    {
+      "path": "src/styles.css",
+      "sha256": "d5644bab413e07e75588681cda59177cc9382bdc875d821584fad54272eac7d7",
+      "bytes": 71419
+    },
+    {
+      "path": "src/ui.jsx",
+      "sha256": "8044c5ff4380d713087740852f47d83507fd7f33ce9677ca16d6a401dd2e3212",
+      "bytes": 5165
+    },
+    {
+      "path": "src/use-election-details.mjs",
+      "sha256": "11da4bccc546f19c823de359c35b09cb85f29c509ec89e8608773532301f7191",
+      "bytes": 812
+    },
+    {
+      "path": "src/use-poll-playback.mjs",
+      "sha256": "e4c72feb32ee04853a2ac100161d7f67cb7028d61b94cbd6ca39461f0bd6ce7f",
+      "bytes": 4533
+    },
+    {
+      "path": "src/ux-fixes.css",
+      "sha256": "321e04b66261a80c3db5f0cefac7f21c85414031c916cf98cfb51e6098f072d1",
+      "bytes": 3318
+    },
+    {
+      "path": "src/view-state.mjs",
+      "sha256": "f845994c93ea1cc4415a070c37d895313d4174e5902b7fcdb937ca7f544ce0d7",
+      "bytes": 7556
+    },
+    {
+      "path": "vite.config.mjs",
+      "sha256": "bcc04cee1b4e265cb20780b85d2a3576d6e6f49d38e8a4fecbbe58520caee417",
+      "bytes": 1478
+    },
+    {
+      "path": "worker/index.js",
+      "sha256": "2dd0615a445143933d88d4271f54f5d63ee951421fcd08c5a7617bb09c564389",
+      "bytes": 483
+    }
+  ]
+}

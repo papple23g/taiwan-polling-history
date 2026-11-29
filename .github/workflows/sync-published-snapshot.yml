@@ -67,15 +67,16 @@ jobs:
           import-historical-polls.mjs collect-local-history-official.mjs import-local-election-history.mjs
           import-poll-gap-supplement.mjs write-data-file.mjs import-verified-data.mjs
           import-2026-polls.mjs collect-2026-index.mjs extract-2026-index.py
-          2026-election-config.mjs 2026-poll-audit.mjs 2026-poll-review.mjs
-          check-public-bundle.mjs prepare-sites-build.mjs build-runtime-data.mjs
+          2026-election-config.mjs 2026-poll-audit.mjs 2026-poll-review.mjs poll-publication.mjs
+          collect-2026-official-results.py 2026-official-results.mjs
+          check-public-bundle.mjs generate-search-assets.mjs prepare-sites-build.mjs build-runtime-data.mjs
           '''.split())
           sources = set('''
           audited-source.json wikipedia-2024-index.json historical-poll-index.json
           local-history-official.json local-history-2014.json local-history-2018.json local-history-2022.json
           2026-poll-index.json 2026-primary-checks.json 2026-zhubei-primary.json 2026-poll-audit.json
           2026-poll-gap-research.json 2026-poll-supplement.json poll-gap-supplement-20261027.json
-          2026-question-ids.json poll-update-reviews.json
+          2026-question-ids.json poll-update-reviews.json poll-update-20261105.json 2026-official-results.json
           '''.split())
           patterns = [r'src/[A-Za-z0-9_-]+\.(?:jsx|mjs|css)', r'source-data/parts/[0-9]{2}\.json',
               r'public/data/elections/[0-9]{4}-[a-z0-9-]+\.json',
