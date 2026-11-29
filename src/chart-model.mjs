@@ -1,6 +1,6 @@
 import { calendarDay, formatCalendarDay, normalizeDistribution } from './domain.mjs';
 import { publisherBrandId } from './publisher-brand.mjs';
-import { officialResultSummary } from './result-model.mjs';
+import { interimCountElection, officialResultSummary } from './result-model.mjs';
 import publisherLabels from './publisher-labels.mjs';
 
 const POLL_AGE_STEPS = [
@@ -11,28 +11,111 @@ const POLL_AGE_STEPS = [
 ];
 export const SELECTED_TRAJECTORY_COLOR = '#a02073';
 
-export function makeChartModel(election, rows, selectedId) {
+function resultStar(election, ids, kind) {
+  const counting = interimCountElection(election);
+  if (!counting && (election.phase === 'pre_result' || election.result?.status !== 'verified')) return null;
+  const summary = officialResultSummary(counting || election);
+  const normalized = summary.complete && normalizeDistribution(summary.rawPercent, ids);
+  if (!normalized?.ok) return null;
+  const values = ids.map(id => normalized.values[id]);
+  const name = counting ? '暫計結果' : '實際結果';
+  const ternary = kind === 'ternary';
+  return { uid: 'official-result', type: ternary ? 'scatterternary' : 'scatter', mode: 'markers', name,
+    ...(ternary ? { a: [values[0]], b: [values[1]], c: [values[2]] } : { x: [values[0]], y: [0] }),
+    candidateIds: [ternary ? null : ids[0]], marker: { size: 17, color: '#d65359', opacity: 1,
+      symbol: counting ? 'star-open' : 'star', line: counting ? { color: '#d65359', width: 2 } : { color: '#fff', width: 1 } },
+    hovertemplate: name + '<br>' + (ternary ? ids.map((id, i) => id + '：%{' + ['a','b','c'][i] + ':.2f}%').join('<br>') : '%{x:.2f}%（正規化）') + '<extra></extra>' };
+}
+
+// Completed contests keep the ballot in `candidates`; `surveyCandidates` restores original questions for viewing only.
+function surveyRosterElection(election) {
+  const ballot = new Set(election.candidates.map(candidate => candidate.id));
+  const extras = (election.surveyCandidates || []).filter(candidate => !ballot.has(candidate.id));
+  return election.phase === 'pre_result' || !extras.length ? election : { ...election, candidates: [...election.candidates, ...extras] };
+}
+
+// People named by the original question who are not on the ballot. Such waves are never comparable with official votes.
+function offBallotIds(election, poll) {
+  const roster = surveyRosterElection(election);
+  if (roster === election || !poll) return [];
+  const extras = new Set(roster.candidates.slice(election.candidates.length).map(candidate => candidate.id));
+  const referenced = [poll.questionCandidateSet, poll.question_candidate_set, poll.provenance?.question_candidate_set,
+    poll.candidateSet, poll.candidate_set, poll.provenance?.candidate_set, Object.keys(poll.shares || {})]
+    .flatMap(set => Array.isArray(set) ? set : []);
+  return [...new Set(referenced)].filter(id => extras.has(id));
+}
+
+function candidateName(election, id) {
+  return surveyRosterElection(election).candidates.find(candidate => candidate.id === id)?.name || id;
+}
+
+// Marks survey-context points by outline only: the playback overlay and hollow-date styling rely on circle symbols.
+function withSurveyContext(election, model, rows) {
+  const plotted = new Set(model.pollIds);
+  const context = rows.filter(row => plotted.has(row.poll.id)).flatMap(row => {
+    const ids = offBallotIds(election, row.poll);
+    return ids.length ? [{ pollId: row.poll.id, ids }] : [];
+  });
+  if (!context.length) return model;
+  const contextIds = new Set(context.map(item => item.pollId));
+  const resultHidden = !model.data.some(trace => trace.uid === 'official-result');
+  const names = [...new Set(context.flatMap(item => item.ids))].map(id => candidateName(election, id));
+  const contextNote = `深色外框的 ${context.length} 筆民調原題包含未列入選票的${names.join('、')}，不計 MAE。`;
+  const resultNote = resultHidden && model.candidateIds.some(id => !election.candidates.some(candidate => candidate.id === id))
+    ? '圖軸含未列入選票的人選，無法定位結果星號。' : '';
+  const data = model.data.map(trace => {
+    if (trace.uid === 'official-result') return trace;
+    const flags = trace.customdata.map(id => contextIds.has(id));
+    const color = Array.isArray(trace.marker.line.color) ? trace.marker.line.color : flags.map(() => trace.marker.line.color);
+    return { ...trace, marker: { ...trace.marker, line: {
+      color: flags.map((flag, index) => flag ? '#172b4d' : color[index]),
+      width: flags.map(flag => flag ? 2.5 : trace.marker.line.width) } } };
+  });
+  return { ...model, data, surveyContextPollIds: [...contextIds], resultHidden, contextNote, note: `${contextNote}${resultNote}${model.note}`,
+    layout: { ...model.layout, datarevision: JSON.stringify([model.layout.datarevision, [...contextIds].sort(), resultHidden]) } };
+}
+
+export function makeChartModel(election, rows, selectedId, chartMode = null) {
   if (!election) return null;
   const comparisonIds = election.comparisonCandidateIds || election.candidates.map(candidate => candidate.id);
-  if (election.phase === 'pre_result') {
+  if (election.phase === 'pre_result' && !(comparisonIds.length !== 2 && interimCountElection(election))) {
     if (!Array.isArray(election.comparisonCandidateIds) || comparisonIds.length !== 2 || new Set(comparisonIds).size !== 2 || comparisonIds.some(id => !election.candidates.some(candidate => candidate.id === id))) return { kind: 'unavailable', reason: '選前圖需要明確指定兩位主要比較候選人。' };
     if (comparisonIds.length === 2) {
       const third = thresholdCandidate(election, comparisonIds, rows);
-      return third ? makePreResultTernary(election, [...comparisonIds, third.id], rows, selectedId)
-        : makeOneDimensionalChart(election, comparisonIds, rows, selectedId);
+      const pair = makeOneDimensionalChart(election, comparisonIds, rows, selectedId);
+      if (!third) return pair;
+      const trio = makePreResultTernary(election, [...comparisonIds, third.id], rows, selectedId);
+      const counts = { two: pair.pollIds.length, three: trio.pollIds.length };
+      const usePair = chartMode === 'two' || chartMode !== 'three' && counts.two > counts.three;
+      return { ...(usePair ? pair : trio), candidateModes: counts };
     }
   }
-  if (comparisonIds.length === 2) return makeOneDimensionalChart(election, comparisonIds, rows, selectedId);
+  if (comparisonIds.length === 2) {
+    const pair = makeOneDimensionalChart(election, comparisonIds, rows, selectedId);
+    const roster = surveyRosterElection(election);
+    // A third-person view is offered only when a visible wave needs the original survey roster.
+    const third = roster !== election && rows.some(row => offBallotIds(election, row.poll).length)
+      && thresholdCandidate(roster, comparisonIds, rows);
+    if (!third) return withSurveyContext(election, pair, rows);
+    const trio = makePreResultTernary(election, [...comparisonIds, third.id], rows, selectedId, comparisonIds);
+    const counts = { two: pair.pollIds.length, three: trio.pollIds.length };
+    const thirdOnBallot = election.candidates.some(candidate => candidate.id === third.id);
+    const usePair = chartMode === 'two' || chartMode !== 'three' && (counts.two > counts.three
+      || counts.two === counts.three && !thirdOnBallot && pair.data.some(trace => trace.uid === 'official-result'));
+    return { ...withSurveyContext(election, usePair ? pair : trio, rows), candidateModes: counts };
+  }
   const selected = rows.find(r => r.poll.id === selectedId);
   const calculable = rows.filter(r => r.evaluation.eligible || Number.isFinite(r.evaluation.provisionalMae));
   const ids = comparisonIds.length === 3 || !selected ? comparisonIds : selected.evaluation.candidateIds;
   const names = ids.map(id => election.candidates.find(c => c.id === id)?.name || id);
-  const official = officialResultSummary(election);
-  const normalized = official.complete && normalizeDistribution(official.rawPercent, ids);
+  const counting = interimCountElection(election);
+  const official = officialResultSummary(counting || election);
+  const normalized = (counting || election.result?.status === 'verified') && official.complete && normalizeDistribution(official.rawPercent, ids);
   const result = normalized?.ok ? normalized.values : null;
   const color = '#3279cb';
   if (ids.length === 3) {
-    if (election.result?.status !== 'verified' || !result) return { kind: 'unavailable', reason: '官方票數資料不足，無法繪製目前候選人集合的結果。' };
+    const star = resultStar(election, ids, 'ternary');
+    if (!star) return { kind: 'unavailable', reason: '官方票數資料不足，無法繪製目前候選人集合的結果。' };
     const points = calculable.filter(r => r.evaluation.candidateIds?.length === 3
       && ids.every(id => r.evaluation.candidateIds.includes(id) && Number.isFinite(r.evaluation.pollNormalized?.[id])));
     const regions = candidateRegions(election, ids);
@@ -44,16 +127,29 @@ export function makeChartModel(election, rows, selectedId) {
       hovertext: points.map(r => `${r.brand || r.poll.id}<br>調查開始 ${formatCalendarDay(r.poll.fieldworkStart) || '未知'}`),
       textfont: { size: 8, color: points.map(r => pollDaysBefore(election, r.poll) > 0 ? '#fff' : '#3279cb') },
       marker: pollMarker(election, points.map(row => row.poll)), hovertemplate: `%{hovertext}<br>${shares}<extra></extra>` },
-      { uid: 'official-result', type: 'scatterternary', mode: 'markers', name: '實際結果', a: [result[ids[0]]], b: [result[ids[1]]], c: [result[ids[2]]], candidateIds: [null],
-        marker: { size: 17, color: '#d65359', opacity: 1, symbol: 'star', line: { color: '#fff', width: 1 } }, hovertemplate: `實際結果<br>${shares}<extra></extra>` }];
+      star];
     return { kind: 'ternary', candidateIds: [...ids], legends: candidateLegends(election, ids), ageLegend: POLL_AGE_STEPS, selectedId: selected?.poll.id || '', pollIds: points.map(row => row.poll.id), regions, backgroundData,
       note: !points.length ? '目前篩選沒有可計算的民調，僅顯示大選結果。' : selected && !points.includes(selected) ? '所選紀錄無可繪製點；其他民調與大選結果仍顯示。' : '',
       data, layout: { dragmode: 'pan', uirevision: viewportRevision(election, 'ternary', ids), datarevision: chartRevision(election, 'ternary', ids, data), ternary: { sum: 100, bgcolor: '#fff', aaxis: axis(), baxis: axis(), caxis: axis() }, margin: { l: 32, r: 32, t: 100, b: 77 } } };
   }
-  if (selected && !calculable.includes(selected)) return null;
-  const barResult = selected?.evaluation.resultNormalized || result;
-  if (!barResult) return { kind: 'unavailable', reason: '官方票數資料不足，無法繪製目前候選人集合的結果。' };
-  return { kind: 'bar', selectedId: selected?.poll.id || '', data: [...(selected ? [{ type: 'bar', orientation: 'h', name: '選取民調', x: ids.map(id => selected.evaluation.pollNormalized[id]), y: names, marker: { color }, customdata: ids.map(() => selected.poll.id), hovertemplate: '%{y} %{x:.2f}%<extra>選取民調</extra>' }] : []), { type: 'bar', orientation: 'h', name: '實際結果', x: ids.map(id => barResult[id]), y: names, marker: { color: '#c96c73' }, hovertemplate: '%{y} %{x:.2f}%<extra>實際結果</extra>' }], layout: { barmode: 'group', xaxis: { range: [0, 100], ticksuffix: '%', gridcolor: '#e3e9f1', zeroline: false }, yaxis: { automargin: true, autorange: 'reversed' }, margin: { l: 102, r: 20, t: 10, b: 30 } } };
+  const plottedPoll = selected && calculable.includes(selected) ? selected : null;
+  const barResult = result || (!election.result && plottedPoll?.evaluation.eligible ? plottedPoll.evaluation.resultNormalized : null);
+  if (!barResult) return selected && !plottedPoll ? null : { kind: 'unavailable', reason: '官方票數資料不足，無法繪製目前候選人集合的結果。' };
+  const resultLabel = counting ? '暫計結果' : '實際結果';
+  const data = [];
+  if (plottedPoll) data.push({ type: 'bar', orientation: 'h', name: '選取民調', x: ids.map(id => plottedPoll.evaluation.pollNormalized[id]),
+    y: names, marker: { color }, customdata: ids.map(() => plottedPoll.poll.id), hovertemplate: '%{y} %{x:.2f}%<extra>選取民調</extra>' });
+  data.push({ type: 'bar', orientation: 'h', name: resultLabel, x: ids.map(id => barResult[id]), y: names, marker: { color: '#c96c73' },
+    hovertemplate: `%{y} %{x:.2f}%<extra>${resultLabel}</extra>` });
+  return { kind: 'bar', selectedId: selected?.poll.id || '', note: selected && !plottedPoll ? unplottableBarNote(election, ids, selected.poll) : '', data,
+    layout: { barmode: 'group', xaxis: { range: [0, 100], ticksuffix: '%', gridcolor: '#e3e9f1', zeroline: false }, yaxis: { automargin: true, autorange: 'reversed' }, margin: { l: 102, r: 20, t: 10, b: 30 } } };
+}
+
+function unplottableBarNote(election, ids, poll) {
+  const extras = offBallotIds(election, poll).map(id => candidateName(election, id));
+  const missing = ids.filter(id => !Number.isFinite(poll.shares?.[id])).map(id => candidateName(election, id));
+  const reasons = [extras.length && `原題含非選票人選${extras.join('、')}`, missing.length && `缺少${missing.join('、')}的支持度`].filter(Boolean);
+  return `所選紀錄無法繪製：${reasons.join('；') || '候選情境、題目或支持度輸入不符合計算條件'}。圖表僅顯示大選結果。`;
 }
 
 export function makeChartTrajectories(model, rows) {
@@ -121,7 +217,7 @@ export function makeChartTooltip(election, model, rows, { pollId, actual = false
   if (!model || !['ternary', 'strip'].includes(model.kind)) return null;
   if (regionId) {
     const region = model.regions?.find(item => item.id === regionId);
-    return region ? { title: `${region.name}${election.phase === 'pre_result' ? '支持度領先區' : '勝選區'}`, lines: [] } : null;
+    return region ? { title: `${region.name}${election.phase === 'pre_result' || model.resultHidden ? '支持度領先區' : '勝選區'}`, lines: [] } : null;
   }
   actual ||= traceUid === 'official-result';
   const sourceUid = traceUid === 'polls-foreground' ? 'polls' : traceUid;
@@ -135,22 +231,32 @@ export function makeChartTooltip(election, model, rows, { pollId, actual = false
   const length = (trace.x || trace.a || []).length;
   const index = Number.isInteger(pointIndex) && pointIndex >= 0 && pointIndex < length && matches(pointIndex)
     ? pointIndex : Array.from({ length }, (_, i) => i).find(matches) ?? -1;
+  const partial = actual && election.phase === 'pre_result' && Boolean(election.result?.interim);
+  const resultLabel = partial ? '暫計結果' : '大選結果';
+  const updated = election.result?.countProgress?.countUpdatedAt;
+  const resultDate = partial && updated ? '中選會更新 ' + new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(updated)) : election.date;
   const row = actual ? null : rows.find(item => item.poll.id === pollId);
   if (index < 0 || (!actual && !row)) return null;
   const ids = model.candidateIds || election.comparisonCandidateIds || election.candidates.map(candidate => candidate.id);
-  const name = id => election.candidates.find(candidate => candidate.id === id)?.name || id;
-  if (model.kind === 'strip') {
-    const first = trace.x[index];
-    if (!Number.isFinite(first)) return null;
-    const official = model.data.find(item => item.uid === 'official-result')?.x[0];
-    return { title: actual ? '大選結果' : row.brand || pollId, date: actual ? election.date : `調查開始 ${formatCalendarDay(row.poll.fieldworkStart) || '未知'}`,
-      lines: [`${name(ids[0])}：${first.toFixed(2)}%（正規化）`, `${name(ids[1])}：${(100 - first).toFixed(2)}%（正規化）`,
-        ...(actual ? [] : [pollAgeLabel(election, row.poll),
-          ...(Number.isFinite(official) ? [`誤差(MAE)：${Math.abs(first - official).toFixed(2)} 百分點`] : []), ...pollContextLines(row.poll, name)])] };
+  const name = id => candidateName(election, id);
+  const values = model.kind === 'strip' ? [trace.x[index], 100 - trace.x[index]] : [trace.a[index], trace.b[index], trace.c[index]];
+  if (model.kind === 'strip' && !Number.isFinite(values[0])) return null;
+  const lines = ids.flatMap((id, i) => Number.isFinite(values[i]) ? [`${name(id)}：${values[i].toFixed(2)}%`] : []);
+  if (actual) {
+    const ballotCount = partial ? Object.keys(election.result.interim.votes).length : election.candidates.length;
+    if (ids.length < ballotCount) lines.push(`圖上比例以這 ${ids.length} 人得票合計為 100%。`);
+  } else {
+    lines.push(pollAgeLabel(election, row.poll), ...surveyContextLines(election, row.poll));
   }
-  const values = ids.map((id, axisIndex) => ({ label: name(id), value: trace[['a', 'b', 'c'][axisIndex]][index], unit: '%' }));
-  return { title: actual ? '大選結果' : row.brand || row.poll.id, date: actual ? election.date : `調查開始 ${formatCalendarDay(row.poll.fieldworkStart) || '未知'}`,
-    lines: [...values.filter(item => Number.isFinite(item.value)).map(item => `${item.label}：${item.value.toFixed(2)}${item.unit}`), ...(actual ? [] : [pollAgeLabel(election, row.poll)])] };
+  return { title: actual ? resultLabel : row.brand || row.poll.id, date: actual ? resultDate : `調查開始 ${formatCalendarDay(row.poll.fieldworkStart) || '未知'}`, lines };
+}
+
+function surveyContextLines(election, poll) {
+  const extras = offBallotIds(election, poll);
+  if (!extras.length) return [];
+  return [`問卷情境：原題含非選票人選${extras.map(id => candidateName(election, id)).join('、')}`,
+    `原題支持度：${Object.entries(poll.shares || {}).filter(([, value]) => Number.isFinite(value)).map(([id, value]) => `${candidateName(election, id)} ${value}%`).join('、') || '未載'}`,
+    '不與大選結果比較，不計 MAE'];
 }
 
 export function chartPollPoint(model, pollId, actual = false) {
@@ -240,15 +346,14 @@ export function publisherShortLabel(value) {
 }
 
 function makeOneDimensionalChart(election, ids, rows, selectedId) {
+  const roster = surveyRosterElection(election);
   const legends = candidateLegends(election, ids);
   const regions = candidateRegions(election, [ids[1], ids[0]]);
   const points = rows.flatMap(row => {
-    const values = chartSupport(election, ids, row.poll);
+    const values = chartSupport(roster, ids, row.poll);
     return values ? [{ row, values }] : [];
   });
-  const official = officialResultSummary(election);
-  const normalized = election.phase !== 'pre_result' && election.result?.status === 'verified' && official.complete ? normalizeDistribution(official.rawPercent, ids) : null;
-  const result = normalized?.ok ? normalized.values : null;
+  const result = resultStar(election, ids, 'strip');
   const data = [{ uid: 'polls', type: 'scatter', mode: 'markers+text', name: '民調',
     x: points.map(point => point.values[ids[0]]), y: points.map(() => 0), customdata: points.map(point => point.row.poll.id),
     candidateIds: points.map(() => ids[0]), text: points.map(point => publisherShortLabel(point.row.brand || point.row.poll.id)), textposition: 'middle center',
@@ -256,9 +361,7 @@ function makeOneDimensionalChart(election, ids, rows, selectedId) {
     textfont: { size: 8, color: points.map(point => pollDaysBefore(election, point.row.poll) > 0 ? '#fff' : '#3279cb') },
     marker: pollMarker(election, points.map(point => point.row.poll)),
     hovertemplate: '%{hovertext}<br>%{x:.2f}%（正規化）<extra></extra>' }];
-  if (result) data.push({ uid: 'official-result', type: 'scatter', mode: 'markers', name: '實際結果',
-    x: [result[ids[0]]], y: [0], candidateIds: [ids[0]], marker: { size: 17, color: '#d65359', opacity: 1, symbol: 'star', line: { color: '#fff', width: 1 } },
-    hovertemplate: '實際結果<br>%{x:.2f}%（正規化）<extra></extra>' });
+  if (result) data.push(result);
   const unplotted = rows.length - points.length;
   const supports = [50, ...data.flatMap(trace => trace.x)];
   const min = Math.min(...supports), max = Math.max(...supports);
@@ -291,10 +394,12 @@ function ternaryBackground(regions) {
     });
 }
 
-function makePreResultTernary(election, ids, rows, selectedId) {
-  const regions = candidateRegions(election, ids);
+function makePreResultTernary(election, ids, rows, selectedId, mainIds) {
+  const roster = surveyRosterElection(election);
+  const regions = candidateRegions(roster, ids);
   const points = rows.flatMap(row => {
-    const values = chartSupport(election, ids, row.poll);
+    // A completed contest's third-person view keeps the survey-time rule: recorded comparison sets need only the main pair.
+    const values = chartSupport(roster, ids, row.poll, mainIds);
     return values && chartDate(row.poll.fieldworkEnd) !== null ? [{ row, values }] : [];
   });
   const data = [{ uid: 'polls', type: 'scatterternary', mode: 'markers+text', name: '民調',
@@ -304,7 +409,9 @@ function makePreResultTernary(election, ids, rows, selectedId) {
     hovertext: points.map(point => `${point.row.brand || point.row.poll.id}<br>調查開始 ${formatCalendarDay(point.row.poll.fieldworkStart) || '未知'}`),
     textfont: { size: 8, color: points.map(point => pollDaysBefore(election, point.row.poll) > 0 ? '#fff' : '#3279cb') },
     marker: pollMarker(election, points.map(point => point.row.poll)) }];
-  return { kind: 'ternary', candidateIds: [...ids], legends: candidateLegends(election, ids), ageLegend: POLL_AGE_STEPS, selectedId: rows.some(row => row.poll.id === selectedId) ? selectedId : '',
+  const star = resultStar(election, ids, 'ternary');
+  if (star) data.push(star);
+  return { kind: 'ternary', candidateIds: [...ids], legends: candidateLegends(roster, ids), ageLegend: POLL_AGE_STEPS, selectedId: rows.some(row => row.poll.id === selectedId) ? selectedId : '',
     pollIds: [...new Set(points.map(point => point.row.poll.id))], regions, backgroundData: ternaryBackground(regions), data,
     note: `${rows.length > points.length ? `另有 ${rows.length - points.length} 筆日期或支持度不完整、候選情境不符或輸入衝突，僅列於表格。` : ''}${!points.length ? '目前篩選沒有日期及三人支持度皆完整的調查；未知值不補零。' : ''}`,
     layout: { dragmode: 'pan', uirevision: viewportRevision(election, 'ternary', ids), datarevision: chartRevision(election, 'ternary', ids, data), ternary: { sum: 100, bgcolor: '#fff', aaxis: axis(), baxis: axis(), caxis: axis() }, margin: { l: 32, r: 32, t: 100, b: 77 } } };
@@ -323,13 +430,13 @@ function thresholdCandidate(election, mainIds, rows) {
   return candidates.sort((a, b) => b.share - a.share || newest(a.end, b.end) || newest(a.publication, b.publication) || compareText(a.id, b.id))[0] || null;
 }
 
-function chartSupport(election, ids, poll) {
-  if (!interpretableSupport(election, ids, poll)) return null;
+function chartSupport(election, ids, poll, mainIds) {
+  if (!interpretableSupport(election, ids, poll, mainIds)) return null;
   const result = normalizeDistribution(poll.shares, ids);
   return result.ok ? result.values : null;
 }
 
-function interpretableSupport(election, ids, poll) {
+function interpretableSupport(election, ids, poll, mainIds) {
   if (!poll || poll.electionId && poll.electionId !== election.id || !poll.shares || typeof poll.shares !== 'object' || Array.isArray(poll.shares)) return false;
   const allIds = election.candidates.map(candidate => candidate.id);
   const blockers = [poll.calculationBlocker, poll.verification_review?.calculation_blocker, poll.verificationReview?.calculationBlocker];
@@ -339,7 +446,7 @@ function interpretableSupport(election, ids, poll) {
   if (products.some(value => !['voting_intention_poll', 'nonprobability_street_interview'].includes(value))) return false;
   const comparisonSets = [poll.candidateSet, poll.candidate_set, poll.provenance?.candidate_set];
   const questionSets = [poll.questionCandidateSet, poll.question_candidate_set, poll.provenance?.question_candidate_set];
-  const comparisonIds = election.phase === 'pre_result' ? election.comparisonCandidateIds : ids;
+  const comparisonIds = election.phase === 'pre_result' ? election.comparisonCandidateIds : mainIds || ids;
   const invalidSet = (set, requiredIds) => set != null && (!Array.isArray(set) || !set.length || new Set(set).size !== set.length || set.some(id => !allIds.includes(id)) || requiredIds.some(id => !set.includes(id)));
   if (comparisonSets.some(set => invalidSet(set, comparisonIds)) || questionSets.some(set => invalidSet(set, ids))) return false;
   if (Object.entries(poll.shares).some(([id, value]) => !allIds.includes(id) || value != null && (!Number.isFinite(value) || value < 0 || value > 100))) return false;
@@ -365,15 +472,6 @@ function chartRevision(election, kind, ids, data) {
   const points = data.flatMap(trace => (trace[axes[0]] || []).map((_, index) => [trace.uid === 'official-result' ? 'official-result' : trace.customdata?.[index], trace.candidateIds?.[index] ?? null, trace.text?.[index] ?? null, ...axes.map(key => trace[key][index])]))
     .sort((a, b) => compareText(JSON.stringify(a), JSON.stringify(b)));
   return JSON.stringify([election.id, kind, 'linear', ids, points]);
-}
-
-function pollContextLines(poll, name) {
-  return [
-    `原始支持度：${Object.entries(poll.shares || {}).filter(([, value]) => Number.isFinite(value)).map(([id, value]) => `${name(id)} ${value.toFixed(2)}%`).join('、') || '未載'}`,
-    `未表態：${Number.isFinite(poll.undecided) ? `${poll.undecided}%` : '未載'}`,
-    `問卷名單：${(poll.questionCandidateSet || poll.candidateSet)?.map(name).join('、') || '未載'}`,
-    poll.question || '原始題目未載',
-  ];
 }
 
 function candidateLegends(election, ids) {

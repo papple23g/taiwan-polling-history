@@ -7,7 +7,7 @@ import { writeRuntimeData } from './build-runtime-data.mjs';
 
 const source = item => item ? { ...item, title: item.title, url: item.url?.replaceAll('&amp;', '&'), accessedAt: item.checked_at || null } : null;
 const sameSet = (a, b) => a.length === b.length && a.every(id => b.includes(id));
-export function adaptVerifiedData(raw) {
+export function adaptSourceData(raw) {
   if (!Array.isArray(raw?.contests) || !Array.isArray(raw?.polls)) throw new Error('Expected complete public source JSON with contests and polls arrays.');
   for (const contest of raw.contests) {
     if (!['completed', 'pre_result'].includes(contest.phase ?? 'completed')) throw new Error(`Unknown election phase: ${contest.id}`);
@@ -17,8 +17,11 @@ export function adaptVerifiedData(raw) {
     id: c.id, label: c.title, year: Number(c.election_date.slice(0,4)), date: c.election_date, region: c.geography,
     office: c.office ?? (c.id.endsWith('president') ? '總統副總統' : '縣市長'), status: c.phase === 'pre_result' ? 'pending' : 'verified', phase: c.phase ?? 'completed',
     candidates: c.candidates.map(item => ({ ...item, id: item.name, name: item.name })),
+    ...(c.pre_result_candidates?.length ? { surveyCandidates: c.pre_result_candidates.map(item => ({ id: item.name, name: item.name })) } : {}),
     comparisonCandidateIds: [...c.selected_candidates],
-    result: { status: c.phase === 'pre_result' ? 'pending' : 'verified', validVotes: c.valid_votes, votes: Object.fromEntries(c.candidates.map(item => [item.name, item.votes])), source: source(c.sources?.[0]), sources: c.sources.map(source), officialBrowserUrl: c.official_browser_url?.replaceAll('&amp;', '&'), officialStatus: c.official_status },
+    result: { status: c.phase === 'pre_result' ? 'pending' : 'verified', validVotes: c.valid_votes, votes: Object.fromEntries(c.candidates.map(item => [item.name, item.votes])), source: source(c.sources?.[0]), sources: c.sources.map(source), officialBrowserUrl: c.official_browser_url?.replaceAll('&amp;', '&'), officialStatus: c.official_status,
+      ...(c.count_progress ? { countProgress: c.count_progress } : {}),
+      ...(c.interim_result ? { interim: c.interim_result } : {}) },
     notes: c.notes || [], priorityPollScope: c.priority_poll_scope, verifiedPollCount: c.verified_poll_count,
   }));
   const institutionMap = new Map();
@@ -40,7 +43,7 @@ export function adaptVerifiedData(raw) {
       status: p.verification_status === 'verified_primary' ? 'verified' : 'pending', source: source(p.sources?.[0]), sources: p.sources.map(source),
       shares: { ...p.raw_support_percent }, undecided: p.undecided_percent, other: p.other_percent ?? null,
       otherResponses: p.other_responses ?? null,
-      isExplicitFinal: p.explicit_final_poll_label === true, closingEvidence: p.explicit_final_poll_label === true ? source(p.sources?.[0]) : undefined,
+      isExplicitFinal: p.explicit_final_poll_label === true, closingEvidence: p.explicit_final_poll_label === true ? source(p.closing_evidence ?? p.sources?.[0]) : undefined,
       commissioner: p.commissioner, executor: p.executor, funder: p.funder, designAndAnalysis: p.design_and_analysis,
       teamId: null, teamNote: p.team_continuity_verified === true ? null : raw.methodology?.team_continuity_rule || '完整團隊連續性未核實。',
       sampleSize: p.sample_size_total, sampleSizeSupportQuestion: p.sample_size_support_question,
@@ -54,14 +57,24 @@ export function adaptVerifiedData(raw) {
       provenance: { ...p, ...(p.id === '2022-taipei-zmedia' ? { sampling_frame: '住宅電話名冊輔助隨機跳號' } : {}) },
     };
   });
-  const corrections = elections.filter(e => e.notes.length).map(e => ({ date: raw.verified_at, title: `${e.label}結果核對`, description: e.notes.join(' '), source: e.result.sources.at(-1) || e.result.source }));
-  if (polls.some(p => p.id === '2022-taipei-zmedia')) corrections.push({ date: raw.verified_at, title: '震傳媒 2022 臺北調查方法註記修正', description: '抽樣框僅記錄來源可證實的「住宅電話名冊輔助隨機跳號」；移除未經來源證實的末兩碼替換細節。支持度與 MAE 數值不變。', source: polls.find(p => p.id === '2022-taipei-zmedia').source });
+  const corrections = elections.filter(e => e.notes.length).map(e => ({ date: raw.correction_recorded_dates?.[e.id] ?? raw.verified_at, title: `${e.label}結果核對`, description: e.notes.join(' '), source: e.result.sources.at(-1) || e.result.source }));
+  if (polls.some(p => p.id === '2022-taipei-zmedia')) corrections.push({ date: raw.correction_recorded_dates?.['2022-taipei-zmedia'] ?? raw.verified_at, title: '震傳媒 2022 臺北調查方法註記修正', description: '抽樣框僅記錄來源可證實的「住宅電話名冊輔助隨機跳號」；移除未經來源證實的末兩碼替換細節。支持度與 MAE 數值不變。', source: polls.find(p => p.id === '2022-taipei-zmedia').source });
   for (const change of raw.data_changes ?? []) corrections.push({ date: change.date, title: change.title, description: change.description, source: source(change.source) });
   const history = rows => (rows ?? []).map(row => ({ ...row, verificationReview: row.verificationReview ?? row.verification_review ?? null, sources: row.sources.map(source) }));
-  const data = { version: `${raw.schema_version}+${raw.verified_at.replaceAll('-', '')}`, updatedAt: raw.verified_at, frozenAt: raw.frozen_at, score: 'normalized_mae_pp', scope: raw.scope, methodology: raw.methodology, commonComparisonNotes: raw.common_contest_comparisons, elections, institutions: [...institutionMap.values()], polls, historicalContexts: history(raw.historical_contexts), heldRecords: history(raw.held_records), corrections };
+  return { version: `${raw.schema_version}+${raw.verified_at.replaceAll('-', '')}`, updatedAt: raw.verified_at, frozenAt: raw.frozen_at, score: 'normalized_mae_pp', scope: raw.scope, methodology: raw.methodology, commonComparisonNotes: raw.common_contest_comparisons, elections, institutions: [...institutionMap.values()], polls, historicalContexts: history(raw.historical_contexts), heldRecords: history(raw.held_records), corrections };
+}
+
+export function adaptVerifiedData(raw) {
+  const data = adaptSourceData(raw);
+  const { elections, polls } = data;
   for (const poll of polls) {
-    const ev = evaluatePoll(poll, elections.find(e => e.id === poll.electionId), { within30Days: false });
-    const completed = elections.find(e => e.id === poll.electionId).phase !== 'pre_result';
+    const election = elections.find(e => e.id === poll.electionId);
+    const ev = evaluatePoll(poll, election, { within30Days: false });
+    const completed = election.phase !== 'pre_result';
+    if (election.result.officialStatus === 'CEC_count_complete') {
+      if ((poll.sourceCalculation?.normalized_mae_pp ?? null) !== ev.calculation.mae || poll.provenance.primary_mae_pp !== ev.mae) throw new Error(`Counted-result MAE mismatch: ${poll.id}`);
+      continue;
+    }
     if (completed && poll.status === 'verified' && !ev.eligible) throw new Error(`Audited poll rejected: ${poll.id}: ${ev.reason}`);
     const expected = poll.sourceCalculation?.normalized_mae_pp;
     if (completed && poll.status === 'verified' && (typeof expected !== 'number' || Math.abs(ev.mae - expected) > 1e-9)) throw new Error(`Normalized MAE mismatch: ${poll.id}: ${ev.mae} vs ${expected}`);

@@ -1,8 +1,18 @@
 import { calendarDay } from './domain.mjs';
 import { publisherBrandId } from './publisher-brand.mjs';
+import { interimCountElection, officialResultSummary } from './result-model.mjs';
 
 const DAY = 86_400_000;
 const PLAYBACK_BASE_RATE = 4;
+const DATE_FIELDS = [['fieldworkEnd', '調查結束日'], ['fieldworkStart', '調查開始日'], ['publishedAt', '發布日'], ['indexDate', '索引日']];
+
+export function playbackReferenceDate(poll) {
+  for (const [field, label] of DATE_FIELDS) {
+    const day = calendarDay(poll[field]);
+    if (day !== null) return { day, field, label };
+  }
+  return null;
+}
 
 export const playbackElapsed = (elapsedMs, speed) => elapsedMs * speed * PLAYBACK_BASE_RATE;
 
@@ -11,8 +21,8 @@ export function makePlaybackTimeline(election, rows, chart) {
   if (!supported) return { supported: false, records: [], dates: [], start: null, end: null, missingDateCount: 0, unplottableCount: rows.length };
   const plotted = new Set(chart.pollIds || []);
   const records = rows.flatMap(row => {
-    const day = calendarDay(row.poll.fieldworkStart);
-    return plotted.has(row.poll.id) && day !== null ? [{ row, day, brandId: publisherBrandId(row.brand) }] : [];
+    const reference = playbackReferenceDate(row.poll);
+    return plotted.has(row.poll.id) && reference ? [{ row, ...reference, brandId: publisherBrandId(row.brand) }] : [];
   }).sort((a, b) => a.day - b.day || a.row.poll.id.localeCompare(b.row.poll.id));
   const dates = [];
   for (const record of records) {
@@ -20,14 +30,17 @@ export function makePlaybackTimeline(election, rows, chart) {
     if (previous?.day === record.day) previous.count++;
     else dates.push({ day: record.day, count: 1 });
   }
-  const electionDay = election.phase === 'pre_result' ? null : calendarDay(election.date);
-  const first = dates[0]?.day ?? null;
-  const last = dates.at(-1)?.day ?? null;
+  const interim = interimCountElection(election);
+  const hasFinalCount = election.phase !== 'pre_result' && election.result?.status === 'verified' && officialResultSummary(election).complete;
+  const resultDay = interim ? calendarDay(election.result.countProgress.countUpdatedAt)
+    : hasFinalCount ? calendarDay(election.date) : null;
+  const first = dates[0]?.day ?? resultDay;
+  const last = dates.at(-1)?.day ?? first;
   return {
-    supported, records, dates, electionDay,
-    start: first === null ? null : electionDay === null ? first : Math.min(first, electionDay),
-    end: last === null ? null : electionDay === null ? last : Math.max(last, electionDay),
-    missingDateCount: rows.filter(row => plotted.has(row.poll.id) && calendarDay(row.poll.fieldworkStart) === null).length,
+    supported, records, dates, resultDay,
+    start: first === null || resultDay === null ? first : Math.min(first, resultDay),
+    end: last === null || resultDay === null ? last : Math.max(last, resultDay),
+    missingDateCount: rows.filter(row => plotted.has(row.poll.id) && !playbackReferenceDate(row.poll)).length,
     unplottableCount: rows.filter(row => !plotted.has(row.poll.id)).length,
   };
 }
@@ -44,7 +57,11 @@ export function playbackSnapshot(timeline, day) {
 }
 
 export function playbackResultVisible(timeline, day) {
-  return timeline.electionDay !== null && Number.isFinite(day) && day >= timeline.electionDay;
+  return Number.isFinite(timeline.resultDay) && Number.isFinite(day) && day >= timeline.resultDay;
+}
+
+export function playbackAtEnd(timeline, playback) {
+  return !playback.playing && Number.isFinite(timeline.end) && Number.isFinite(playback.position) && playback.position >= timeline.end;
 }
 
 export function playbackChartModel(model, rows, resultVisible, selectedId) {
@@ -70,7 +87,8 @@ export function playbackChartModel(model, rows, resultVisible, selectedId) {
     }
     return [next];
   });
-  return { ...model, data, pollIds: [...ids], selectedId: ids.has(selectedId) ? selectedId : '', note: '',
+  const note = model.contextNote ? '整段回放：' + model.contextNote + (model.resultHidden ? '播畢可查看完整得票。' : '') : '';
+  return { ...model, data, pollIds: [...ids], selectedId: ids.has(selectedId) ? selectedId : '', note,
     layout: { ...model.layout, ...(model.kind === 'ternary' ? { margin: { ...model.layout.margin, t: 100, b: 54 } } : {}),
       datarevision: JSON.stringify([model.layout?.datarevision, [...ids].sort(), resultVisible]) } };
 }

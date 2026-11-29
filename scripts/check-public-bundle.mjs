@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { strict as assert } from 'node:assert';
 import { runtimeArtifacts } from './build-runtime-data.mjs';
+import { electionPath, homeElection, pageMetadata, searchAssets } from '../src/seo-metadata.mjs';
 const root=resolve('dist/client');
 async function files(directory) { const entries=await readdir(directory,{withFileTypes:true}); return (await Promise.all(entries.map(e=>e.isDirectory()?files(resolve(directory,e.name)):[resolve(directory,e.name)]))).flat(); }
 const paths=await files(root);
@@ -35,7 +36,7 @@ for(const path of paths) {
     continue;
   }
   const compressed = compressedFiles.get(path);
-  if(!compressed && !['.html','.css','.js','.json'].includes(extname(path))) throw new Error(`Unexpected bundle asset: ${relative(root,path)}`);
+  if(!compressed && !['.html','.css','.js','.json','.txt','.xml'].includes(extname(path))) throw new Error(`Unexpected bundle asset: ${relative(root,path)}`);
   const bytes = compressed ? gunzipSync(await readFile(path)) : await readFile(path);
   if (compressed) {
     assert.equal(bytes.length, compressed.bytes, 'Compressed asset size differs');
@@ -48,7 +49,18 @@ for (const path of portraitPaths.keys()) if (!paths.includes(path)) throw new Er
 const data=JSON.parse(await assetText(resolve(root,'data/verified.json')));
 const source=JSON.parse(await assetText(resolve(root,'data/verified-source.json')));
 const runtime = runtimeArtifacts(data);
+const search = searchAssets(runtime.index.elections);
+assert.equal(await readFile(resolve(root, 'robots.txt'), 'utf8'), search.robots, 'robots.txt differs from current site configuration');
+assert.equal(await readFile(resolve(root, 'sitemap.xml'), 'utf8'), search.sitemap, 'sitemap.xml differs from current election routes');
 assert.deepEqual(JSON.parse(await assetText(resolve(root, 'data/app-index.json'))), runtime.index, 'Runtime index differs from full public data');
+const metadataRoutes = runtime.index.elections.map(election => [electionPath(election.id), pageMetadata('single', election)]);
+metadataRoutes.push(['/comparison', pageMetadata('comparison')], ['/error-direction', pageMetadata('direction')],
+  ['/index', pageMetadata('single', homeElection(runtime.index.elections))]);
+for (const [route, meta] of metadataRoutes) {
+  const html = await readFile(resolve(root, route.slice(1) + '.html'), 'utf8');
+  assert.ok(html.includes('<title>' + meta.title + '</title>') && html.includes('rel="canonical" href="' + meta.canonical + '"')
+    && html.includes('property="og:url" content="' + meta.canonical + '"'), 'Missing page metadata: ' + route);
+}
 const electionFiles = await readdir(resolve(root, 'data/elections'));
 assert.deepEqual(electionFiles.map(file => file.replace(/\.gz$/, '')).sort(), runtime.elections.map(election => election.electionId + '.json').sort(), 'Unexpected or missing election chunks');
 for (const election of runtime.elections) assert.deepEqual(JSON.parse(await assetText(resolve(root, 'data/elections', election.electionId + '.json'))), election, 'Election evidence or revision differs: ' + election.electionId);

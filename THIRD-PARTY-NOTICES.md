@@ -16,6 +16,14 @@
 
 本站以縮圖及圓形裁切呈現，部分原照已由來源裁切。再利用照片須逐張遵守其標示、變更說明及相同方式分享等適用條件；照片不表示作者或人物為本站背書。
 
+## 政黨圖示
+
+誤差方向圖所用圖示收錄於 `src/party-logo-data.mjs`，使用原始 SVG 並在圓形容器中縮放顯示；圖示可能另受商標權保護，使用不代表政黨背書。
+
+- 民進黨：[綠色臺灣與白色十字圖示](https://commons.wikimedia.org/wiki/File:Green_Taiwan_with_White_Cross_(cropped).svg)，作者 Lmmnhn，採 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授權；本站未更改圖檔，僅縮放並置於圓形容器中顯示。SHA-256：`a2b917e922739cad09e294a2dd57499a598030279edbd77f8c16be3d6dc4278b`。
+- 國民黨：[黨徽](https://commons.wikimedia.org/wiki/File:Emblem_of_the_Kuomintang.svg)，Zscout370、Laurent1979；作者釋出至公眾領域。SHA-256：`2389ca9d7932ba421a4f51ae60281e02055f4ca1465031cede111b00ca7563fb`。
+- 民眾黨：[簡易版識別](https://commons.wikimedia.org/wiki/File:Emblem_of_Taiwan_People%27s_Party_2019_Logo_Only.svg)，Jrthsr700tmax、Bangardi；Wikimedia Commons 標示為公眾領域文字圖形。SHA-256：`4997fb0c252b2831f5b06076ad60f2a923d6d140e1a315361946684641f8b2fd`。
+
 ## 第三方套件
 
 | 套件 | 授權 | 官方來源 |
@@ -31,7 +39,9 @@
 
 ## 隱私與外部服務
 
-本站前端未設帳號、回報表單或行為分析，不使用 Cookie、localStorage 或 sessionStorage 追蹤訪客。Star 數由瀏覽器向 GitHub 公開 API 讀取，每次頁面載入最多一次，失敗不影響民調資料；請求不附帶憑證或本站來源網址。GitHub 仍可能依其政策處理必要連線資訊。
+本站使用 Cloudflare Web Analytics 統計頁面瀏覽量與載入效能。瀏覽器中的 JavaScript 信標會傳送頁面瀏覽及效能測量資料；Cloudflare 說明其服務不會跨客戶網站追蹤個別終端使用者，資料處理方式詳見 [Cloudflare 隱私權政策](https://www.cloudflare.com/privacypolicy/)。本站未設帳號或回報表單，也不自行使用 Cookie 或瀏覽器儲存空間建立訪客識別。
+
+Star 數由瀏覽器向 GitHub 公開 API 讀取，每次頁面載入最多一次，失敗不影響民調資料；請求不附帶憑證或本站來源網址。GitHub 仍可能依其政策處理必要連線資訊。
 
 GitHub 原始碼、Issues、授權及逐筆資料來源會開啟外部網站。回報內容公開；請勿貼上敏感資料。外部網站與託管服務可能依其政策處理 IP 位址與必要連線紀錄，本站不宣稱所有服務均不蒐集任何資訊。
 

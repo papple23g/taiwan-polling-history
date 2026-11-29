@@ -19,7 +19,8 @@ export function SiteInformation() {
     <p>本站原創程式碼採 <a href={`${repositoryUrl}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">MIT 授權</a>。民調報告、新聞、照片與第三方套件各依其原有權利或授權處理，不因收錄於本站而一律適用 MIT。</p>
     <p>每筆資料保留公開來源；引用時請標示原始發布者、本站資料版本及計算方法。候選人照片的作者、來源、授權與裁切說明列於「方法與來源」，第三方套件說明見倉庫的 <a href={`${repositoryUrl}/blob/main/THIRD-PARTY-NOTICES.md`} target="_blank" rel="noopener noreferrer">第三方權利說明</a>。</p>
     <h3>隱私與外部服務</h3>
-    <p>本站前端未設帳號、回報表單或行為分析，也不以 Cookie 或瀏覽器儲存空間追蹤使用者。頁首 Star 數會向 GitHub 公開 API 請求；點選原始碼、問題回報及資料來源時會前往外部網站。外部服務與網站託管服務可能依其政策處理 IP 位址及必要連線資訊。</p>
+    <p>本站使用 Cloudflare Web Analytics 統計頁面瀏覽量與載入效能。Cloudflare 提供的 JavaScript 信標會傳送頁面瀏覽及效能測量資料；Cloudflare 說明其服務不會跨客戶網站追蹤個別終端使用者。資料處理方式詳見 <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare 隱私權政策</a>。</p>
+    <p>本站未設帳號或回報表單，也不自行使用 Cookie 或瀏覽器儲存空間建立訪客識別。頁首 Star 數會向 GitHub 公開 API 請求；點選原始碼、問題回報及資料來源時會前往外部網站。外部服務與網站託管服務可能依其政策處理 IP 位址及必要連線資訊。</p>
   </>;
 }
 

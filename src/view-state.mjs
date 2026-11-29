@@ -1,4 +1,5 @@
 import { filterAndSortRows, selectSingleElectionPolls } from './domain.mjs';
+import { homeElection } from './seo-metadata.mjs';
 import { executorGroupId, executorName, executorSearchName } from './executor-identity.mjs';
 import { electionBrandOptions, filterPublisherRows, publisherBrand, publisherBrandId } from './publisher-brand.mjs';
 
@@ -25,21 +26,22 @@ function compatibleBrandIds(data, electionId, ids, institutions) {
 
 export function defaultView(data, electionId, mode = 'single') {
   const election = data.elections.find(item => item.id === electionId)
-    || data.elections.find(item => item.id === '2022-taipei')
-    || data.elections.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
+    || homeElection(data.elections);
   const preResult = election?.phase === 'pre_result';
   return { electionId: election?.id || '', mode, pollView: preResult ? 'history' : 'closing',
-    showNormalized: !preResult, showTrajectory: true, within30Days: mode === 'comparison', minimumFiveElections: true, query: '', brandIds: null,
+    showNormalized: !preResult, showTrajectory: true, chartMode: null, directionKind: 'three', within30Days: mode !== 'single', minimumFiveElections: true, query: '', brandIds: null,
     sort: { key: preResult ? 'date' : 'mae', direction: preResult ? 'desc' : 'asc' }, selection: null };
 }
 
 export function validateView(data, value) {
-  const defaults = defaultView(data, value.electionId, value.mode === 'comparison' ? 'comparison' : 'single');
+  const defaults = defaultView(data, value.electionId, ['comparison', 'direction'].includes(value.mode) ? value.mode : 'single');
   const state = { electionId: defaults.electionId,
-    mode: ['single', 'comparison'].includes(value.mode) ? value.mode : defaults.mode,
+    mode: ['single', 'comparison', 'direction'].includes(value.mode) ? value.mode : defaults.mode,
     pollView: ['closing', 'history'].includes(value.pollView) ? value.pollView : defaults.pollView,
     showNormalized: typeof value.showNormalized === 'boolean' ? value.showNormalized : defaults.showNormalized,
     showTrajectory: typeof value.showTrajectory === 'boolean' ? value.showTrajectory : defaults.showTrajectory,
+    chartMode: ['two', 'three'].includes(value.chartMode) ? value.chartMode : null,
+    directionKind: value.directionKind === 'two' ? 'two' : 'three',
     within30Days: typeof value.within30Days === 'boolean' ? value.within30Days : defaults.within30Days,
     minimumFiveElections: defaults.mode === 'comparison' && typeof value.minimumFiveElections === 'boolean' ? value.minimumFiveElections : true,
     query: typeof value.query === 'string' ? value.query : '', brandIds: null,
@@ -51,7 +53,7 @@ export function validateView(data, value) {
   if (Array.isArray(value.brandIds)) {
     state.brandIds = compatibleBrandIds(data, state.electionId, value.brandIds, institutions);
   }
-  if (value.selection?.kind === 'official' && election?.result?.status === 'verified') state.selection = { kind: 'official' };
+  if (value.selection?.kind === 'official' && (election?.result?.status === 'verified' || election?.result?.interim)) state.selection = { kind: 'official' };
   if (value.selection?.kind === 'poll' && election) {
     const rows = selectSingleElectionPolls(data.polls, election, { view: state.pollView, within30Days: state.within30Days,
       institutionKey: poll => publisherBrandId(publisherBrand(poll, institutions.get(poll.institutionId))) }).rows
@@ -78,7 +80,7 @@ export function parseView(search, data) {
 }
 
 export function viewPath(state) {
-  return state.mode === 'comparison' ? '/comparison' : '/elections/' + encodeURIComponent(state.electionId);
+  return state.mode === 'comparison' ? '/comparison' : state.mode === 'direction' ? '/error-direction' : '/elections/' + encodeURIComponent(state.electionId);
 }
 
 export function readView(location, historyState, data) {
@@ -86,12 +88,12 @@ export function readView(location, historyState, data) {
   const electionMatch = /^\/elections\/([^/]+)$/.exec(pathname);
   let electionId;
   try { electionId = electionMatch && decodeURIComponent(electionMatch[1]); } catch { /* 無效編碼視為未知路徑。 */ }
-  const route = pathname === '/comparison' ? { mode: 'comparison' }
+  const route = pathname === '/comparison' ? { mode: 'comparison' } : pathname === '/error-direction' ? { mode: 'direction' }
     : electionId && data.elections.some(election => election.id === electionId) ? { mode: 'single', electionId } : null;
   const params = new URLSearchParams(location.search);
   const hasLegacyView = ['page', 'election', 'polls', 'ratio', 'within30', 'min5', 'q', 'brands', 'sort', 'dir', 'selected']
     .some(key => params.has(key));
-  if (hasLegacyView && (route || pathname === '/' || pathname === '/index.html')) {
+  if (hasLegacyView && route?.mode !== 'direction' && (route || pathname === '/' || pathname === '/index.html')) {
     if (route) {
       params.set('page', route.mode);
       if (route.electionId) params.set('election', route.electionId);

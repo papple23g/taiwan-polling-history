@@ -1,10 +1,14 @@
 # Public data contract
 
+The `/error-direction` view reuses brand comparison selections and calculates each party's signed error as normalized poll support minus normalized official vote share. It includes only exact existing three-candidate DPP/KMT/TPP sets or exact existing two-candidate DPP/KMT sets, using official recommendation categories. Each brand's unrounded signed errors are equally averaged across its own qualifying elections; one election suffices. Missing parties are never imputed, pending records retain their status, and the view does not infer political intent. Both charts support anchored wheel and two-finger zoom, pan and double-click reset up to 100×; the two-party chart pans horizontally. Date-filter changes preserve the current viewport and switching graph type resets it. The selected graph and 30-day filter are stored in history state; viewport and detail drawer are transient.
+
 Only public and explicitly provenance-labeled evidence belongs in `public/data/verified.json`. The released dataset contains verified primary records AND clearly flagged pending records. Pending records may show provisional arithmetic, but never count as verified analysis. Each record retains public source evidence and the exact verification tier. Test fixtures live under `tests/` and must never be copied to the public bundle.
+
+Existing pending records retain their original status and may be corrected with exact original and corrected values, independent source reread, and field-level evidence. Candidates retained only in the private `POLL-UPDATE-STATE.json` `privatePending` collection are not automatically included in rebuilt data or downloadable JSON. Separately recorded public-source supplements may be included as pending with missing fields and conflicts preserved; their inclusion does not establish eligibility for publication under the applicable disclosure and blackout rules.
 
 Additional public collections: `historicalContexts` and `heldRecords` retain original candidate scenarios and source conflicts, each with public `sources`, original support and date observations, reason, pending status and `officialScoreEligible: false`. They never enter `polls` or scoring.
 
-Top-level fields: `version` (string), `updatedAt` (ISO date), `elections` (array), `institutions` (array), `polls` (array), `corrections` (array).
+Top-level fields: `version` (string), `updatedAt` (ISO date), `elections` (array), `institutions` (array), `polls` (array), `corrections` (array). The source field `correction_recorded_dates` preserves the dates previously recorded for existing correction entries independently of the dataset update date.
 
 Election: `id`, `label`, `year`, `date` (YYYY-MM-DD), `region`, `office`, `status` (`verified` or `pending`), `candidates` (`id`, `name`, optional `party`, `color`), optional `comparisonCandidateIds` (explicit matched subset, otherwise all candidates), and `result` with `status`, `votes` (candidate-id map of nonnegative numbers or null), `validVotes`, and `source`.
 
@@ -39,11 +43,21 @@ Calendar interpretation uses Asia/Taipei for timestamps. Date-only values remain
 Historical provenance: `indexDate` and `sourceDateText` are index observations, never substitute fieldwork or publication dates. Unknown executor remains null. `sampleSize` is the per-survey/locality total; `sampleSizeSupportQuestion` is the support question subgroup; `surveyTotalSampleSize` is a separate whole-survey or multi-city total; its precise denominator remains in `supportDenominator` and the field evidence. `otherResponses` preserves named residual categories alongside numeric `other`. `questionCandidateSet` preserves the full question options without inventing zero support for unreported candidates. Candidate spelling aliases preserve the original observations. Catalog accounting uses `auditDisposition` to retain the original audit partition even after adjudication.
 # 選前選舉資料
 
+## 2026 地方首長開票資料
+
+中選會 2026 計票網站提供全臺 22 縣市長與竹北市長的候選人得票及選舉概況。竹北使用鄉鎮市長選舉的候選人頁，核對新竹縣鄉鎮市長選舉概況的「竹北市」列。縣市長則使用對應選舉概況的「總計」列。
+
+`python scripts/collect-2026-official-results.py` 更新固定輸入 `source-data/2026-official-results.json`。加上 `--evidence <新目錄>` 可保存該次的官方原件。每一場保留兩個來源各自的更新時間、網址、SHA-256、查核時間及候選人頁的已送達與總投開票所數。`npm run data:rebuild` 使用固定輸入，無須重新連線查票。
+
+全部投開票所送達、逐人整數得票加總等於官方有效票，且有效票加無效票等於投票數時，該場使用 `completed`。先前已完整的場次若再次出現未送達投開票所，須確認兩份官方表的更新時間均晚於原快照、總所數與候選名單相符，且候選人得票合計與選舉概況有效票一致，才恢復暫計。開票中的場次保留 `pre_result`，正式票數與正式評分維持空值。有已送達投開票所且候選人票數合計大於零時，另存 `result.interim`，其中 `votes` 及 `validVotes` 取自同一張候選人表；`summaryValidVotes` 保存另一張選舉概況表的原值。單場暫計 MAE 與空心紅星使用比較集合內的整數票數，缺少對應人選時不計算。跨場比較及誤差方向只採完整核對結果。完整結果依計票頁「註記」欄保留當選資訊。首長選舉有唯一的「◎」時，該人 `elected` 為 `true`，空白及「＜」為 `false`，同票待抽籤等未確定註記保留 `null`。沒有當選註記時全場保留 `null`。原有民調比較人選及來源核實狀態保留；新增且尚無民調的選舉顯示官方完整候選名單。詳情的全體有效票得票率與圖表的比較集合正規化比例各自標示分母。
+
+## 投票前與尚待完整計票的選舉
+
 `election.phase` 為 `completed` 或 `pre_result`；舊資料省略時視為 `completed`。階段與來源核實分開，不依目前日期自動轉換。選前 `result.status=pending`，`validVotes` 與每位候選人的票數均為 `null`；候選名單是已收錄題目所出現的人名，不宣稱完整官方登記名冊。
 
 `normalizePollSupport` 獨立換算已列明比較集合的民調支持度。選前 `calculatePollError`、`evaluatePoll` 一律不給正式或試算 MAE，即使誤填票數或來源已核實也不能啟用結果比較。跨場比較的選舉與品牌範圍只從已完成選舉建立。
 
-已完成選舉的雙人圖為一維散點圖，每筆民調一點。X 軸是 `comparisonCandidateIds` 第一人的正規化支持度，第二人等於 100% 減去 X；所有民調與結果星號皆位於 Y=0，不抖動、不堆疊位移。官方整數票數先換算未四捨五入比例，再對齊相同候選集合；一顆紅色星號標示結果，點到星號的水平距離等於雙人 MAE。50% 為平手標記；左側為第二人、右側為第一人的勝選區，採當次官方推薦政黨色及 22% 不透明度，互動時為 32%，與三角圖共用。不改候選人分界；資料點與星號優先命中。重疊紀錄可由表格逐筆選取。
+已完成選舉的雙人圖為一維散點圖，每筆民調一點。X 軸是 `comparisonCandidateIds` 第一人的正規化支持度，第二人等於 100% 減去 X；所有民調與結果星號皆位於 Y=0，不抖動、不堆疊位移。官方整數票數先換算未四捨五入比例，再對齊相同候選集合；一顆紅色星號標示結果，可計分民調點到星號的水平距離等於雙人 MAE。50% 為平手標記；左側為第二人、右側為第一人的勝選區，採當次官方推薦政黨色及 22% 不透明度，互動時為 32%，與三角圖共用。不改候選人分界；資料點與星號優先命中。重疊紀錄可由表格逐筆選取。
 
 一維與三人圖的民調點為 18px，統一藍色（#3279cb）與 0.75px 白色細框；點內可顯示一至兩字的品牌縮寫，「顯示名稱」預設開啟。調查結束日與選舉日按台灣日曆日計算差距，不透明度分為選前 1–7 天 100%、8–14 天 80%、15–30 天 60%、超過 30 天 40%。歷史圖日期未知、無效、選舉當日或選後的紀錄可保留支持度，改畫固定大小藍色空心點及細白色外暈，提示明列日期狀態；不用發布日補算。選前三人圖維持日期完整才畫點。選取及 hover 加強外框或陰影，保留大小與日期不透明度；官方星號固定 17px、完全不透明。兩人及三角區域共用一般 22%、互動 32% 填色。
 
@@ -53,17 +67,19 @@ Historical provenance: `indexDate` and `sourceDateText` are index observations, 
 
 已完成及選前選舉的雙人圖與三角圖在 history 檢視預設顯示「歷程路線」。依既有民調品牌歸戶及台灣調查開始日，將目前可繪製的同品牌點由舊到新連接；同日各點分岔，同日內不連接，開始日未知或無效不連線，座標完全相同的兩點不畫零長度箭頭。雙人圖向右的箭頭上彎、向左的箭頭下彎；弧線高度僅供區分方向，不代表支持度或兩次調查間的變化，所有資料點仍位於 Y=0。篩選後以可見點重建路線，不補造中間波次。選取已連線的點時，以紫色和白色襯線強調該品牌路線，並淡化其他路線；同品牌其他可見點加上紫色外框，包含開始日未知而未連線的點。這些點置於其他品牌的點和官方星號之上，箭頭置於這些點之上，所選點仍在最上層；所有資料點的大小與日期深淺不變。未連線的選取及官方結果不強調路線。線段與箭頭不接收事件，並在三角圖候選人教學期間保留。路線不表示題目、方法、樣本相同或包含所有波次，也不提供預測。
 
-單場雙人及三人圖的時間播放器切至 history，保留機構與 30 天篩選，以調查開始日及實際天數比例回放可繪紀錄；開始日未知及不可繪紀錄不排入，並分別顯示數量。各品牌顯示截至播放日最新可繪日期的全部紀錄，同日多筆保留。時間軸標記每筆可播放民調的日期分布，密集時彙整數量；1× 全程按天數比例約 7.5 秒，可調速、暫停、拖曳及依日期查看筆數。播放器啟用期間，不論播放或暫停均隱藏表格與詳情；篩選變更會暫停並重建時間軸。已完成選舉涵蓋投票日，投票日前隱藏官方結果與 MAE；選前資料播放至最後一筆可繪民調且沒有結果。圖型與候選集合按完整篩選範圍固定，播放器啟用期間隱藏歷程路線並保留視野。
+單場雙人及三人圖的時間播放器切至 history，保留機構與 30 天篩選，依調查結束日、開始日、發布日、索引日的優先順序選擇播放參考日期，按實際天數比例回放可繪紀錄；日期全部未知及不可繪紀錄不排入，並分別顯示數量。各品牌顯示截至播放日最新可繪日期的全部紀錄，同日多筆保留。時間軸標記每筆可播放民調的日期分布，密集時彙整數量；1× 全程按天數比例約 7.5 秒，可調速、暫停、拖曳及依日期查看筆數。播放器啟用期間，不論播放或暫停均隱藏表格與詳情；篩選變更會暫停並重建時間軸。已完成選舉的時間軸涵蓋投票日，暫計場次涵蓋中選會候選人票數更新的臺灣日期；各自從該日起顯示結果。沒有開票資料時，播放至最後可繪民調。自然播至結尾時保留畫布與頁面的捲動位置，可用滑鼠滾輪縮放最後快照，回拖至結果日期前會隱藏結果。圖型與候選集合按完整篩選範圍固定，播放器啟用期間隱藏歷程路線並保留視野。
 
 播放日期旁以台灣日曆日顯示距投票日的倒數天數，投票日顯示 0 天，投票日後顯示已過天數。各日期筆數清單、播放說明及未排入數量放在圖表下方。
 
-播放器在單一底圖上移動資料點；單筆波次在 1× 每段 0.2 秒，以慢、快、慢轉場，時長除以速度倍率。同日多點交叉淡入淡出，不任意配對；資料密集時先完成目前轉場，再接當時最新目標。點圖後日期暫停，尚未完成的點仍以目前速度移至該日期的最新目標，正常 1× 最多約 0.4 秒、0.1× 最多約 4 秒。暫停後可用 hover 查看提示，觸控以點按查看；轉場中的提示不顯示支持度，到位才顯示真實數值。拖曳進度至指定日期即時呈現真實快照。轉場不表示兩次調查之間有觀測值或預測。切換至背景自動暫停，回到前景仍保持暫停，未完成動畫在前景繼續走完。播放器內即使系統啟用減少動態效果仍保留移動，播放器以外沿用該偏好。播放狀態不寫入網址或 history.state，不改原始紀錄、來源、評分或正式資格。
+播放器在單一底圖上移動資料點；單筆波次在 1× 每段 0.2 秒，以慢、快、慢轉場，時長除以速度倍率。同日多點交叉淡入淡出，不任意配對；資料密集時先完成目前轉場，再接當時最新目標。點圖後日期暫停，尚未完成的點仍以目前速度移至該日期的最新目標，正常 1× 最多約 0.4 秒、0.1× 最多約 4 秒。一般圖表與暫停的播放器採用精簡民調提示，顯示機構、調查開始日、圖上候選人比例及調查結束日距投票日的天數。滑鼠提示跟隨游標，預設在右下方並在視窗邊緣翻向。游標可移入提示，按 Escape 關閉。觸控點按或鍵盤聚焦播放器資料點可查看提示。一次顯示命中的一筆。暫停或播畢後沿用一般圖表的滑鼠滾輪縮放、雙指中點縮放、觸控拖曳平移及雙點還原。圖外可捲動。轉場中的提示不顯示支持度，到位才顯示真實數值。拖曳進度至指定日期即時呈現真實快照。轉場不表示兩次調查之間有觀測值或預測。切換至背景自動暫停，回到前景仍保持暫停，未完成動畫在前景繼續走完。播放器內即使系統啟用減少動態效果仍保留移動，播放器以外沿用該偏好。播放狀態不寫入網址或 history.state，不改原始紀錄、來源、評分或正式資格。
 
 一維圖初始範圍納入目前可繪製民調、有效官方結果及 50%，兩側各加 `max(3, (最大值 − 最小值) × 0.12)` 個百分點留白，再限制於 0–100%。沒有民調時仍依官方結果與 50% 決定範圍；兩者只剩 50% 時顯示 47–53%。雙擊還原此局部範圍。只有水平縮放平移，X 限制 0–100%、最多 100 倍，Y 不移動。資料更新與視野識別分開；同場、同圖型、同候選組合下，波次、機構及30天篩選均保留視野，包含無點狀態。選取、排序及版面變更亦不重設。切換選舉、圖型或候選組合才重設，不快取各圖型視野；雙擊依目前資料還原範圍。
 
 選前雙人圖共用一維散點圖：X 為固定比較兩人第一人的正規化支持度，每筆一點、Y=0。兩人支持度完整但調查日期未知或無效時仍畫空心點，30 天篩選時排除。支持度缺漏、候選情境不符或衝突者只留表格；不用發布日代填。沒有官方星號、結果參考線、MAE 或勝率。
 
-2026 選前圖以 `comparisonCandidateIds` 固定主要兩人；篩選後可見紀錄中，任一其他候選人的單一原始支持度達 5% 即改固定三人三角圖。第三人取最高原始支持度，同值依較新有效調查結束日、發布日、候選人 ID 排序。門檻先於日期與畫點完整性檢查；未知不當零、不合計其他人或未表態。三角圖只正規化固定三人，缺任一支持度就不畫該筆；沒有完整點時仍保留三人圖。這項自動門檻不改表格比較集合、評分或匯出。
+結算後，`candidates` 只列正式選票人選；`surveyCandidates` 來自選前固定來源的人選清單。可解讀的投票意向題若另含已辨識的非選票人選，可顯示為深色外框並排入時間播放。這些題組不計正式、試算或跨場 MAE。圖軸人選均有完整核實票數時，結果星的位置以圖軸人選票數之和為分母，與可見民調無關。若圖軸含未登記人選，該組無官方座標。已結算場次的兩種圖型可繪筆數相同時，若只有兩人圖可標示結果星，預設兩人圖。圖表上方的選舉結果以全體選票為準，當選標記依官方資料，播放時到開票日再揭示。
+
+2026 選前圖以 `comparisonCandidateIds` 固定主要兩人；篩選後可見紀錄中，任一其他候選人的單一原始支持度達 5% 時，可在雙人圖與三人三角圖間切換，預設選可繪民調筆數較多者，同數選三人。第三人取最高原始支持度，同值依較新有效調查結束日、發布日、候選人 ID 排序。門檻先於日期與畫點完整性檢查；未知不當零、不合計其他人或未表態。雙人圖只正規化兩人的支持度，原題可能包含其他候選人，不代表該題為兩人對決；民調詳情與播放日期清單保留原題候選情境。三角圖只正規化固定三人，缺任一支持度就不畫該筆。切換適用於一般圖與時間播放器，播放中切換會暫停並重建時間軸；選擇存入同頁 history.state，新選舉預設自動選擇。這些規則不改表格比較集合、評分或匯出。
 
 歷史雙人圖缺少完整核實官方結果時，保留有效民調支持度，但不畫結果星號或顯示距離分數。選前圖不顯示官方結果、結果參考線或 MAE；選前三角圖另以「支持度領先區」呈現三人比例中何者最高，並共用歷史三角區域幾何、分類色及互動，不表示勝率。繪圖不依正式評分資格，但仍排除非投票意向、候選情境不符與未解支持度輸入衝突。
 
@@ -83,6 +99,8 @@ Historical provenance: `indexDate` and `sourceDateText` are index observations, 
 
 `source-data/poll-gap-supplement-20261027.json` 保存各年份公開缺漏增補、逐欄更正及既有支持度題的分類校正。`scripts/import-poll-gap-supplement.mjs` 讀取完整編號分片後套用，不改寫原分片。更正必須吻合原值並附公開網址與定位；分類校正保留既有ID、原分類及來源層級。同品牌、同場、相同候選支持度與可對齊日期的重複來源不新增題目；不同候選集合、條件題與子母體分開保存。回收問卷數不作有效樣本數，未知日期與缺值保持空值。選前新增場次維持官方結果與MAE為空值；補入資料不自動取得一手核實資格。
 
+近期選前調查與來源更正存於 `source-data/poll-update-20261105.json` 與 `source-data/poll-update-20261129.json`，由同一增補匯入器併入固定來源重建；每筆保留公開來源、已知數據、未核實狀態與缺漏註記，並保留既有逐欄更正。
+
 一般重建不可在公開缺漏增補階段之後再單獨執行分片組裝，否則會覆蓋增補結果。更新固定輸入後應完成整條 `data:rebuild`，並驗證主表、情境目錄、衝突目錄與來源輸入的逐筆對帳。公開來源包只保留資料與可回讀依據，本機研究快照及工作報告不進公開封裝。
 
 所有地方選舉年度共用顯示排序：六都先列臺北、新北、桃園、臺中、臺南、高雄；其餘依基隆、新竹縣、竹北、新竹市、宜蘭、苗栗、彰化、南投、雲林、嘉義縣、嘉義市、屏東、花蓮、臺東、澎湖、金門、連江。臺／台僅供比對，未知地區穩定置後。此順序只用於導覽與跨場逐場明細，不改民調排序及統計契約。
@@ -97,7 +115,7 @@ Main-page URLs use /elections/<id> for single elections and /comparison for cros
 
 Legacy query links remain readable with native URLSearchParams: page=single/comparison, election=<id>, polls=closing/history, ratio=raw/normalized, within30=0/1, q=<search>, sort=brand/date/mae, dir=asc/desc, selected=official or poll:<id>, repeated brands=<brand-id>, and comparison-only min5=0/1. On a valid slash route, the route determines the page and election; legacy query values supply the remaining conditions. Root and /index.html links may also determine the destination through legacy page/election values. After import, replaceState removes the query and hash while retaining the imported view in history. Unknown routes ignore legacy query state and fall back to the home election. Missing or invalid values use the selected page/election defaults. Comparison defaults both within30Days and minimumFiveElections to true; single-election defaults the date filter off and ignores min5. Entering comparison enables both conditions; clicking its active navigation item preserves them. brandIds=null means all, [] means none, and an array of valid IDs selects that subset. Unknown IDs are discarded; an entirely invalid nonempty subset falls back to all. Invalid, cross-election or filtered selections clear permanently.
 
-The root, /index.html, unknown routes and invalid election IDs canonicalize to /elections/2022-taipei with closing polls, normalized percentages, MAE ascending and the 30-day filter disabled. Initial page loading keeps local-election year folders collapsed, including the home redirect. Comparison score navigation and browser history restoration reveal the destination year. Trailing slashes are removed without adding history. If 2022-taipei is absent from a different dataset, the most recent election is the fallback. Navigation into a 2026 pre-result election resets to history, raw percentages, date descending, no 30-day filter, all brand options and no selection. Navigation into completed elections retains the current date filter. Same-tab reload, history restoration and imported legacy links retain their validated settings; comparison score navigation still enters history and selects the exact poll, with the selection stored only in the destination history entry.
+The root, /index.html, unknown routes and invalid election IDs canonicalize to /elections/2026-taipei with closing polls, normalized percentages, MAE ascending and the 30-day filter disabled. Initial page loading keeps local-election year folders collapsed, including the home redirect. Comparison score navigation and browser history restoration reveal the destination year. Trailing slashes are removed without adding history. If 2026-taipei is absent from a different dataset, the most recent election is the fallback. Navigation into a 2026 pre-result election resets to history, raw percentages, date descending, no 30-day filter, all brand options and no selection. Navigation into completed elections retains the current date filter. Same-tab reload, history restoration and imported legacy links retain their validated settings; comparison score navigation still enters history and selects the exact poll, with the selection stored only in the destination history entry.
 
 Chart colors use the election's official recommending-party classification, not inferred personal membership. The combined independent/not-party-recommended category is neutral gray: 2012 James Soong registered by petition, and 2022 Vivian Huang appears in the same combined category. Historical ternary result stars remain red; pre-result regions have no result meaning. Source references are linked in the application methodology.
 

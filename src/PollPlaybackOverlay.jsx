@@ -1,4 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChartTooltip } from './ChartTooltip.jsx';
 import { formatCalendarDay } from './domain.mjs';
 import { makeChartTooltip, publisherShortLabel, SELECTED_TRAJECTORY_COLOR } from './chart-model.mjs';
 import { playbackDay, playbackElapsed, playbackResultVisible, playbackSnapshot } from './playback-model.mjs';
@@ -48,7 +50,7 @@ function snapshotGroups(timeline, day, indexed) {
 }
 
 function geometry(model, area, viewportRef) {
-  const viewport = viewportRef?.current?.value;
+  const viewport = viewportRef?.current?.applied;
   if (!area || !viewport || !['strip', 'ternary'].includes(model?.kind)) return null;
   if (area.scope && viewportRef.current.scope && area.scope !== viewportRef.current.scope) return null;
   if (area.scope && model.layout?.uirevision && area.scope !== model.layout.uirevision) return null;
@@ -120,31 +122,31 @@ function makeMarker(layer) {
   return { group, focus, selected, halo, circle, star, text };
 }
 
-function officialPoint(model, election, timeline, day) {
-  if (election?.phase === 'pre_result' || !timeline || !playbackResultVisible(timeline, day)) return null;
+function officialPoint(model, timeline, day) {
+  if (!timeline || !playbackResultVisible(timeline, day)) return null;
   const trace = model?.data?.find(item => item.uid === 'official-result');
   if (!trace) return null;
   const axes = model.kind === 'ternary' ? ['a', 'b', 'c'] : ['x', 'y'];
   const position = axes.map(axis => trace[axis]?.[0]);
   if (!position.every(Number.isFinite)) return null;
-  return { id: 'official-result', actual: true, position, size: arrayValue(trace.marker?.size, 0, 17),
+  return { id: 'official-result', actual: true, position, label: trace.name, symbol: trace.marker?.symbol,
+    lineColor: trace.marker?.line?.color, lineWidth: trace.marker?.line?.width, size: arrayValue(trace.marker?.size, 0, 17),
     color: arrayValue(trace.marker?.color, 0, '#d65359'), opacity: arrayValue(trace.marker?.opacity, 0, 1) };
 }
 
-export function PollPlaybackOverlay({ election, model, timeline, position, playing, speed, seekVersion, area, viewportRef, showNames, selectedId, onPause, onMotionStatusChange }) {
+export function PollPlaybackOverlay({ election, model, timeline, position, playing, speed, seekVersion, area, viewportRef, showNames, selectedId, onPause, onMotionStatusChange, onWheelZoom, onTouchGesture, tooltipSlot, cursorTooltip, cursorTooltipId }) {
   const overlayRef = useRef(null);
   const svgRef = useRef(null);
   const clipPathRef = useRef(null);
   const hitPathRef = useRef(null);
   const layerRef = useRef(null);
-  const tooltipRef = useRef(null);
   const motionRef = useRef(null);
   if (!motionRef.current) motionRef.current = createPlaybackMotion();
   const markerNodes = useRef(new Map());
   const frames = useRef([]);
   const activeKey = useRef(null);
-  const tooltipSignature = useRef('');
-  const closeTimer = useRef(null);
+  const tooltipData = useRef(null);
+  const tooltipSource = useRef(null);
   const pointer = useRef(null);
   const previous = useRef(null);
   const notifiedPending = useRef(false);
@@ -168,74 +170,54 @@ export function PollPlaybackOverlay({ election, model, timeline, position, playi
     }
   }
 
-  function cancelClose() {
-    if (closeTimer.current !== null) clearTimeout(closeTimer.current);
-    closeTimer.current = null;
-  }
-
-  function clearTooltip() {
-    cancelClose();
-    if (activeKey.current === null && !tooltipSignature.current) return;
+  function clearTooltip(keepCursor = false) {
+    if (activeKey.current === null) return;
+    const mouse = tooltipSource.current === 'mouse';
     activeKey.current = null;
-    tooltipSignature.current = '';
+    tooltipData.current = null;
+    tooltipSource.current = null;
     dirty.current = true;
     setTooltip(null);
-  }
-
-  function closeSoon() {
-    cancelClose();
-    closeTimer.current = setTimeout(clearTooltip, 120);
-  }
-
-  function positionTooltip() {
-    const panel = tooltipRef.current;
-    const container = overlayRef.current;
-    const entry = frames.current.find(item => item.key === activeKey.current);
-    if (!panel || !container || !entry?.screen) return;
-    const { width, height } = panel.getBoundingClientRect();
-    const left = entry.screen.x + width + 12 <= container.clientWidth ? entry.screen.x + 12 : entry.screen.x - width - 12;
-    const top = entry.screen.y >= height + 12 ? entry.screen.y - height - 12 : entry.screen.y + 12;
-    panel.style.left = `${Math.max(8, Math.min(left, container.clientWidth - width - 8))}px`;
-    panel.style.top = `${Math.max(8, Math.min(top, container.clientHeight - height - 8))}px`;
+    if (mouse && !keepCursor) cursorTooltip.clear();
   }
 
   function refreshTooltip() {
     const state = current.current;
     if (state.playing || !activeKey.current) return;
     const target = frames.current.find(item => item.key === activeKey.current && item.alpha > 0.01);
-    if (!target?.screen) { clearTooltip(); return; }
-    const overlapping = frames.current.filter(item => item.screen && item.alpha > 0.01
-      && Math.hypot(item.screen.x - target.screen.x, item.screen.y - target.screen.y) < 0.5);
-    const safeModel = officialPoint(state.model, state.election, state.timeline, state.day) ? state.model
-      : { ...state.model, data: (state.model?.data || []).filter(trace => trace.uid !== 'official-result') };
-    const rows = (state.timeline?.records || []).map(record => record.row);
-    const seen = new Set();
-    const items = overlapping.flatMap(item => {
-      const point = item.point;
-      if (seen.has(point.id)) return [];
-      seen.add(point.id);
-      if (item.transitioning && !point.actual) {
-        const brandEntries = frames.current.filter(entry => entry.point.brandId === point.brandId && entry.transitioning);
-        const observed = brandEntries.length ? brandEntries.flatMap(entry => [entry.from, entry.point]) : [point];
-        const dates = [...new Set(observed.map(value => formatCalendarDay(value?.row?.poll?.fieldworkStart)).filter(Boolean))].sort();
-        return [{ title: point.row.brand || point.id, date: `調查開始 ${dates.length ? dates.join(' → ') : '未知'}`, lines: [] }];
-      }
-      const result = makeChartTooltip(state.election, safeModel, rows, point.actual ? { actual: true } : { pollId: point.id });
-      return result ? [result] : [];
-    });
-    const signature = JSON.stringify([activeKey.current, items]);
-    if (signature !== tooltipSignature.current) {
-      tooltipSignature.current = signature;
-      setTooltip(items.length ? items : null);
+    if (!target?.screen || !inside(geometry(state.model, state.area, state.viewportRef), target.screen.x, target.screen.y)) { clearTooltip(); return; }
+    const { point } = target;
+    let item;
+    if (target.transitioning && !point.actual) {
+      const brandEntries = frames.current.filter(entry => entry.point.brandId === point.brandId && entry.transitioning);
+      const observed = brandEntries.length ? brandEntries.flatMap(entry => [entry.from, entry.point]) : [point];
+      const dates = [...new Set(observed.map(value => formatCalendarDay(value?.row?.poll?.fieldworkStart)).filter(Boolean))].sort();
+      item = { title: point.row.brand || point.id, date: `調查開始 ${dates.length ? dates.join(' → ') : '未知'}`, lines: [] };
+    } else {
+      item = makeChartTooltip(state.election, state.model, point.actual ? [] : [point.row], { actual: point.actual, pollId: point.id });
     }
-    positionTooltip();
+    const signature = JSON.stringify(item);
+    if (signature !== tooltipData.current?.signature) {
+      tooltipData.current = { item, signature };
+      if (tooltipSource.current === 'mouse') cursorTooltip.replace(target.key, item);
+      else setTooltip(item);
+    }
   }
 
-  function showTooltip(key) {
+  function showTooltip(key, event) {
     if (current.current.playing || !key) return;
-    cancelClose();
-    if (activeKey.current !== key) { activeKey.current = key; dirty.current = true; }
-    refreshTooltip();
+    const source = event?.pointerType === 'mouse' ? 'mouse' : 'fixed';
+    if (source !== tooltipSource.current || key !== activeKey.current) {
+      if (source !== tooltipSource.current) clearTooltip();
+      activeKey.current = key;
+      tooltipSource.current = source;
+      tooltipData.current = null;
+      dirty.current = true;
+      refreshTooltip();
+    }
+    if (source === 'mouse' && !cursorTooltip.show(key, event, () => tooltipData.current?.item, { onDismiss: () => clearTooltip(true) })) {
+      clearTooltip(true);
+    }
   }
 
   function localPoint(event) {
@@ -272,8 +254,8 @@ export function PollPlaybackOverlay({ election, model, timeline, position, playi
     node.group.setAttribute('data-poll-id', point.id);
     node.group.setAttribute('data-testid', point.actual ? 'playback-official-result' : 'playback-poll-point');
     node.group.setAttribute('tabindex', !current.current.playing && visible ? '0' : '-1');
-    node.group.setAttribute('aria-label', point.actual ? '大選結果' : `${point.row.brand || point.id}，調查開始 ${formatCalendarDay(point.row.poll.fieldworkStart) || '未知'}`);
-    if (activeKey.current === entry.key) node.group.setAttribute('aria-describedby', tooltipId);
+    node.group.setAttribute('aria-label', point.actual ? point.label : `${point.row.brand || point.id}，調查開始 ${formatCalendarDay(point.row.poll.fieldworkStart) || '未知'}`);
+    if (activeKey.current === entry.key) node.group.setAttribute('aria-describedby', tooltipSource.current === 'mouse' ? cursorTooltipId : tooltipId);
     else node.group.removeAttribute('aria-describedby');
     node.focus.setAttribute('r', String(radius + 5));
     node.selected.setAttribute('r', String(radius + 3));
@@ -289,14 +271,14 @@ export function PollPlaybackOverlay({ election, model, timeline, position, playi
     node.halo.setAttribute('visibility', !point.actual && open ? 'visible' : 'hidden');
     node.circle.setAttribute('r', String(radius));
     node.circle.setAttribute('fill', open ? 'none' : point.color || '#3279cb');
-    node.circle.setAttribute('stroke', open ? '#3279cb' : point.lineColor || '#fff');
+    node.circle.setAttribute('stroke', open && point.lineWidth <= 0.75 ? '#3279cb' : point.lineColor || '#fff');
     node.circle.setAttribute('stroke-width', String(Number.isFinite(point.lineWidth) ? point.lineWidth : 0.75));
     node.circle.setAttribute('opacity', String(opacity));
     node.circle.setAttribute('visibility', point.actual ? 'hidden' : 'visible');
     node.star.setAttribute('d', starPath(radius));
-    node.star.setAttribute('fill', point.color || '#d65359');
-    node.star.setAttribute('stroke', '#fff');
-    node.star.setAttribute('stroke-width', '1');
+    node.star.setAttribute('fill', open ? 'none' : point.color);
+    node.star.setAttribute('stroke', point.lineColor || '#fff');
+    node.star.setAttribute('stroke-width', String(point.lineWidth ?? 1));
     node.star.setAttribute('opacity', String(opacity));
     node.star.setAttribute('visibility', point.actual ? 'visible' : 'hidden');
     node.text.textContent = point.label || '';
@@ -314,7 +296,7 @@ export function PollPlaybackOverlay({ election, model, timeline, position, playi
     layer.style.visibility = bounds ? 'visible' : 'hidden';
     if (!bounds) { clearTooltip(); return; }
     const next = motionRef.current.frame();
-    const official = officialPoint(current.current.model, current.current.election, current.current.timeline, current.current.day);
+    const official = officialPoint(current.current.model, current.current.timeline, current.current.day);
     if (official) next.push({ key: '__official__', point: official, position: official.position, alpha: 1, transitioning: false, from: null });
     const visibleKeys = new Set();
     frames.current = next.flatMap(entry => {
@@ -350,7 +332,32 @@ export function PollPlaybackOverlay({ election, model, timeline, position, playi
     if (playing) clearTooltip();
   }, [playing, area, selectedId, showNames, model]);
 
-  useLayoutEffect(() => { positionTooltip(); }, [tooltip]);
+  useLayoutEffect(() => { pointer.current = null; }, [onTouchGesture]);
+
+  useEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay || !onTouchGesture) return;
+    const playbackInput = {
+      hit: point => hitAt({ clientX: point.clientX, clientY: point.clientY, pointerType: 'touch' }),
+      tap: hit => showTooltip(hit?.key),
+      clear: clearTooltip,
+    };
+    const touch = event => onTouchGesture(event, playbackInput);
+    const events = ['touchstart', 'touchmove', 'touchend', 'touchcancel'];
+    for (const type of events) overlay.addEventListener(type, touch, { capture: true, passive: false });
+    return () => { for (const type of events) overlay.removeEventListener(type, touch, true); };
+  }, [onTouchGesture, cursorTooltip]);
+
+  useEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay || !onWheelZoom) return;
+    const zoom = event => {
+      onWheelZoom(event);
+      if (event.defaultPrevented) clearTooltip();
+    };
+    overlay.addEventListener('wheel', zoom, { passive: false });
+    return () => overlay.removeEventListener('wheel', zoom);
+  }, [onWheelZoom]);
 
   useEffect(() => {
     let frame = 0;
@@ -383,7 +390,6 @@ export function PollPlaybackOverlay({ election, model, timeline, position, playi
       active = false;
       if (frame) cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', visibility);
-      cancelClose();
       if (notifiedPending.current) {
         notifiedPending.current = false;
         current.current.onMotionStatusChange?.(false);
@@ -392,12 +398,23 @@ export function PollPlaybackOverlay({ election, model, timeline, position, playi
   }, []);
 
   useEffect(() => {
-    const outside = event => { if (!overlayRef.current?.contains(event.target)) clearTooltip(); };
-    const escape = event => { if (event.key === 'Escape') clearTooltip(); };
+    const interaction = tooltipSlot?.parentElement;
+    const leave = event => {
+      if (event.pointerType === 'mouse' && !pointer.current && tooltipSource.current === 'mouse') cursorTooltip.retain(event);
+    };
+    const outside = event => {
+      if (!overlayRef.current?.contains(event.target) && !tooltipSlot?.contains(event.target)) clearTooltip();
+    };
+    const escape = event => { if (event.key === 'Escape' && tooltipSource.current === 'fixed') clearTooltip(); };
+    interaction?.addEventListener('pointerleave', leave);
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape); };
-  }, []);
+    return () => {
+      interaction?.removeEventListener('pointerleave', leave);
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [tooltipSlot, cursorTooltip]);
 
   useEffect(() => {
     const surface = overlayRef.current?.parentElement;
@@ -434,17 +451,24 @@ export function PollPlaybackOverlay({ election, model, timeline, position, playi
   const path = shapePath(bounds);
   return <div ref={overlayRef} className="playback-overlay" data-testid="playback-overlay">
     <svg ref={svgRef} role="group" aria-label="民調時間播放圖" onPointerDown={event => {
+      if (onTouchGesture && event.pointerType === 'touch') return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       if (pointer.current) { pointer.current.moved = true; return; }
       pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, playing: current.current.playing };
       if (event.pointerType === 'mouse') event.currentTarget.setPointerCapture?.(event.pointerId);
     }} onPointerMove={event => {
-      if (pointer.current?.id === event.pointerId && Math.hypot(event.clientX - pointer.current.x, event.clientY - pointer.current.y) >= 6) pointer.current.moved = true;
-      if (!pointer.current && event.pointerType !== 'touch' && !current.current.playing) {
+      if (onTouchGesture && event.pointerType === 'touch') return;
+      if (pointer.current?.id === event.pointerId && Math.hypot(event.clientX - pointer.current.x, event.clientY - pointer.current.y) >= 6) {
+        pointer.current.moved = true;
+        clearTooltip();
+      }
+      if (!pointer.current && event.pointerType === 'mouse' && !current.current.playing) {
         const hit = hitAt(event);
-        if (hit) showTooltip(hit.key); else closeSoon();
+        if (hit) showTooltip(hit.key, event);
+        else if (tooltipSource.current === 'mouse') cursorTooltip.retain(event);
       }
     }} onPointerUp={event => {
+      if (onTouchGesture && event.pointerType === 'touch') return;
       const start = pointer.current;
       if (!start || start.id !== event.pointerId) return;
       pointer.current = null;
@@ -453,22 +477,23 @@ export function PollPlaybackOverlay({ election, model, timeline, position, playi
         && local && inside(geometry(current.current.model, current.current.area, current.current.viewportRef), local.x, local.y);
       if (!valid) return;
       if (start.playing) { clearTooltip(); return; }
-      if (event.pointerType === 'touch' || event.pointerType === 'pen') {
-        const hit = hitAt(event);
-        if (hit) showTooltip(hit.key); else clearTooltip();
-      }
-    }} onPointerCancel={() => { pointer.current = null; clearTooltip(); }} onPointerLeave={() => { if (!pointer.current) closeSoon(); }}
+      const hit = hitAt(event);
+      if (hit) showTooltip(hit.key, event); else clearTooltip();
+    }} onPointerCancel={event => {
+      if (onTouchGesture && event.pointerType === 'touch') return;
+      pointer.current = null;
+      clearTooltip();
+    }}
     onFocus={event => {
       const key = event.target.getAttribute('data-playback-key');
       if (key) showTooltip(key);
-    }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) closeSoon(); }}
-    onKeyDown={event => { if (event.key === 'Escape') clearTooltip(); }}>
+    }} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget) && !tooltipSlot?.contains(event.relatedTarget)) clearTooltip();
+    }}>
       <defs><clipPath id={clipId}><path ref={clipPathRef} d={path} /></clipPath></defs>
-      <path ref={hitPathRef} className="playback-overlay-hit" d={path} />
+      <path ref={hitPathRef} className="playback-overlay-hit" data-touch-gestures={onTouchGesture ? '' : undefined} d={path} />
       <g clipPath={`url(#${clipId})`} ref={layerRef} />
     </svg>
-    {tooltip && <div ref={tooltipRef} id={tooltipId} className="playback-overlay-tooltip" role="tooltip" onPointerEnter={cancelClose} onPointerLeave={closeSoon}>
-      {tooltip.map((item, index) => <section key={`${item.title}-${index}`}><strong>{item.title}</strong>{item.date && <span className="playback-overlay-tooltip-date">{item.date}</span>}{item.lines.map((line, lineIndex) => <span key={lineIndex}>{line}</span>)}</section>)}
-    </div>}
+    {tooltip && tooltipSlot && createPortal(<ChartTooltip item={tooltip} id={tooltipId} />, tooltipSlot)}
   </div>;
 }

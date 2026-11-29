@@ -1,5 +1,33 @@
 export const candidatePortraits = [
   {
+    "id": "陳品安",
+    "name": "陳品安",
+    "src": "/candidate-portraits/q86730626.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E5%93%81%E5%AE%89%E8%AD%B0%E5%93%A1.jpg",
+    "originalSourceUrl": "https://www.moi.gov.tw/LocalOfficial_Content.aspx?n=574&_PARENT_ID=ER11112KB00013&_TYP=REP&TYP=KND0002",
+    "author": "內政部",
+    "license": "Attribution",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E5%93%81%E5%AE%89%E8%AD%B0%E5%93%A1.jpg#Licensing",
+    "checkedAt": "2026-11-28",
+    "objectPosition": "50% 20%",
+    "fileRevision": "2026-04-13T06:36:19Z",
+    "sha256": "8b9b7a02c881981a95f7c5b3d89101e07d996e4d89df523135ec1fbb478027dc"
+  },
+  {
+    "id": "温世政",
+    "name": "温世政",
+    "src": "/candidate-portraits/q137779216.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%BA%AB%E4%B8%96%E6%94%BF_2026.jpg",
+    "originalSourceUrl": "https://www.flickr.com/photos/presidentialoffice/55082548986/",
+    "author": "總統府",
+    "license": "Attribution",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:%E6%BA%AB%E4%B8%96%E6%94%BF_2026.jpg#Licensing",
+    "checkedAt": "2026-11-28",
+    "objectPosition": "50% 25%",
+    "fileRevision": "2026-02-07T21:10:34Z",
+    "sha256": "dc32b244b8a18a6b2be7001182e48c4fec4e4ad5f167c8a6833cb5f158b493e6"
+  },
+  {
     "id": "蔡英文",
     "name": "蔡英文",
     "src": "/candidate-portraits/q233984.png",
@@ -1813,4 +1841,5 @@ export const portraitUnavailable = [
   ['吳品叡', '吳淑瑾', '吳秀華', '周倪安', '蔡壁如', '蔡易餘', '陳振中', '陳瑩', '陳見賢', '黃國昌'].map(id => ({
     id, checkedAt: '2026-10-27', reason: '尚未核實可公開重用的人物照片，保留姓名與中性圖示。',
   })),
+  { id: '張國威', checkedAt: '2026-11-29', reason: '金門縣選舉公報可核對候選人身分，尚未核實可單獨重製肖像的授權。' },
 );

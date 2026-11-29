@@ -1,0 +1,160 @@
+.official-denominator-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 6px;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.official-denominator-note {
+  color: #5f4514;
+}
+
+.official-all-candidates-toggle {
+  min-height: 44px;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.poll-table tbody tr.official-all-candidates-row,
+.poll-table tbody tr.official-all-candidates-row:nth-child(even),
+.poll-table tbody tr.official-all-candidates-row:hover {
+  background: #fff8e6;
+  cursor: default;
+}
+
+.poll-table tbody tr.official-all-candidates-row td {
+  height: auto;
+  padding: 8px 12px;
+  border-right: 0;
+  text-align: left;
+}
+
+.official-all-candidates-summary {
+  margin: 0 0 6px;
+  color: #5f4514;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.official-all-candidates-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.official-all-candidates-list li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.official-all-candidates-list .candidate-elected {
+  color: #5f4514;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.poll-table tbody tr.has-extra-shares > * {
+  border-bottom: 0;
+}
+
+.poll-table tbody tr.poll-extra-shares-row {
+  cursor: pointer;
+}
+
+.poll-table tbody tr.even-row:not(:hover, .selected-row, .selected-extra-row) {
+  background: #f7f9fc;
+}
+
+.poll-table tbody tr.odd-row:not(:hover, .selected-row, .selected-extra-row) {
+  background: #fff;
+}
+
+.poll-table tbody tr.poll-extra-shares-row.selected-extra-row,
+.poll-table tbody tr.poll-extra-shares-row.selected-extra-row:hover {
+  background: #d7e8ff;
+}
+
+.poll-table tbody tr.selected-row.has-extra-shares,
+.poll-table tbody tr.selected-row.has-extra-shares:hover,
+.poll-table tbody tr.selected-extra-row {
+  position: relative;
+  outline: none;
+}
+
+.poll-table tbody tr.selected-row.has-extra-shares::before,
+.poll-table tbody tr.selected-extra-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+}
+
+.poll-table tbody tr.selected-row.has-extra-shares::before { border-bottom: 0; }
+.poll-table tbody tr.selected-extra-row::before { border-top: 0; }
+
+.poll-table tbody tr.poll-extra-shares-row td {
+  height: auto;
+  padding: 2px 10px 7px 36px;
+  border-right: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.poll-extra-shares-label {
+  font-weight: 500;
+  color: #465a78;
+}
+
+.table-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.playback-count-denominator {
+  color: #526580;
+  font-size: 12px;
+}
+
+@container poll-data (max-width: 760px) {
+  .official-denominator-meta {
+    justify-content: flex-start;
+  }
+
+  .official-all-candidates-toggle {
+    min-height: 44px;
+  }
+
+  .poll-table tbody tr.official-all-candidates-row::after,
+  .poll-table tbody tr.poll-extra-shares-row::after {
+    display: none;
+  }
+
+  .poll-table tbody tr.official-all-candidates-row td,
+  .poll-table tbody tr.poll-extra-shares-row td {
+    flex: 1 1 100%;
+    width: 100%;
+    padding: 6px 4px 8px;
+  }
+
+  .poll-table tbody tr.has-extra-shares {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}

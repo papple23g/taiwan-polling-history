@@ -1,5 +1,7 @@
+import { formatCalendarDay } from './domain.mjs';
+
 const publicUrl = (value) => { try { return ['https:', 'http:'].includes(new URL(value).protocol); } catch { return false; } };
-export function validateDataset(data) {
+export function validateDataset(data, now = new Date()) {
   if (!data || typeof data.version !== 'string' || !['elections', 'institutions', 'polls', 'corrections'].every(k => Array.isArray(data[k]))) throw new Error('資料檔格式不完整，請檢查版本與資料集合。');
   for (const key of ['elections', 'institutions', 'polls']) {
     const ids = data[key].map(item => item.id);
@@ -7,12 +9,13 @@ export function validateDataset(data) {
   }
   const electionIds = new Set(data.elections.map(e => e.id));
   const institutionIds = new Set(data.institutions.map(i => i.id));
+  const today = formatCalendarDay(now.toISOString());
   for (const e of data.elections) {
     if (!Array.isArray(e.candidates) || e.candidates.length < 2 || e.candidates.some(c => !c.id || !c.name) || new Set(e.candidates.map(c => c.id)).size !== e.candidates.length) throw new Error('選舉候選人清單缺漏或重複。');
     const phase = e.phase ?? 'completed';
     const parsed = Date.parse(`${e.date}T00:00:00Z`);
     if (!['completed', 'pre_result'].includes(phase) || !Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0, 10) !== e.date) throw new Error('選舉階段或日期格式不正確。');
-    if (phase === 'completed' && e.date > new Date().toISOString().slice(0, 10)) throw new Error('尚未舉行的選舉須標記為選前階段。');
+    if (phase === 'completed' && e.date > today) throw new Error('尚未舉行的選舉須標記為選前階段。');
     if (phase === 'pre_result' && (e.result?.status === 'verified' || e.result?.validVotes != null || Object.values(e.result?.votes || {}).some(value => value != null))) throw new Error('選前選舉不得填入官方票數。');
   }
   if (data.polls.some(p => !electionIds.has(p.electionId) || !institutionIds.has(p.institutionId))) throw new Error('民調的選舉或機構對應不存在。');

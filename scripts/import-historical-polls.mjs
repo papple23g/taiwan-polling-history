@@ -1,4 +1,5 @@
-import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
+import { writeDataFile as writeFile } from './write-data-file.mjs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -70,9 +71,9 @@ function canonicalShares(record) {
   return Object.fromEntries(Object.entries(record.shares ?? {}).map(([name, value]) => [aliases[name] ?? name, value]));
 }
 
-export function calculate(shares, selected, contest, metadata = {}) {
+export function calculate(shares, selected, contest, metadata = {}, evaluatedArithmetic) {
   const votes = Object.fromEntries(contest.candidates.map(candidate => [candidate.name, candidate.votes]));
-  const arithmetic = calculatePollError({ electionId: contest.id, shares,
+  const arithmetic = evaluatedArithmetic ?? calculatePollError({ electionId: contest.id, shares,
     candidateSet: (metadata.candidateSet ?? selected).map(name => aliases[name] ?? name),
     questionCandidateSet: metadata.questionCandidateSet?.map(name => aliases[name] ?? name),
     productType: votingProduct(metadata),
@@ -277,7 +278,9 @@ export function buildHistoricalImport(baseParts, input) {
       ...Object.fromEntries(Object.entries(mapFields).map(([field, target]) => [target,
         field === 'questionCandidateSet' ? record[field]?.map(name => aliases[name] ?? name) ?? null : record[field] ?? null])),
       date_timezone: 'Asia/Taipei', raw_means: evidenceDescription(record.evidenceTier),
-      explicit_final_poll_label: false, selection_label: verified ? '一手核心欄位已核實' : candidateContext ? '歷史候選情境・待核實' : '歷史資料・待核實',
+      explicit_final_poll_label: Boolean(record.closingEvidence),
+      ...(record.closingEvidence ? { closing_evidence: record.closingEvidence } : {}),
+      selection_label: verified ? '一手核心欄位已核實' : candidateContext ? '歷史候選情境・待核實' : '歷史資料・待核實',
       latest_available_guaranteed: false, verification_status: verified ? 'verified_primary' : 'indexed_secondary',
       aggregate_source_eligible: verified, sources,
       notes: unique([evidenceDescription(record.evidenceTier), ...(record.notes ?? []), ...(candidateContext ? [candidateContext] : []),
@@ -330,8 +333,14 @@ export function buildHistoricalImport(baseParts, input) {
     source: { title: 'TVBS官方歷史民調索引', url: 'https://www.tvbs.com.tw/poll-center', checked_at: checkedAt } }];
   for (const contest of contests) contest.verified_poll_count = verified.filter(poll => poll.contest_id === contest.id).length;
   const raw = { ...metadata, contests, polls: allPolls, historical_contexts: contexts, held_records: held, common_contest_comparisons: [] };
-  const adapted = adaptVerifiedData(raw);
-  raw.common_contest_comparisons = (metadata.common_contest_comparisons ?? []).map(group => {
+  raw.common_contest_comparisons = commonComparisonRecords(adaptVerifiedData(raw), raw.polls, metadata.common_contest_comparisons);
+  metadata.common_contest_comparisons = raw.common_contest_comparisons;
+  adaptVerifiedData(raw);
+  return { parts, imported, contexts, held, accounting, promotionsRejected, raw };
+}
+
+export function commonComparisonRecords(adapted, allPolls, groups = []) {
+  return groups.map(group => {
     const comparison = commonElectionComparison(adapted, group.eligible_units.map(unit => unit.comparison_unit_id));
     const ids = comparison.commonElectionIds;
     return { ...group, label: `${ids.length}場共同選舉的已核實資料比較`, common_contest_ids: ids,
@@ -345,9 +354,6 @@ export function buildHistoricalImport(baseParts, input) {
           record_ids: chosen.map(poll => poll.id) };
       }) };
   });
-  metadata.common_contest_comparisons = raw.common_contest_comparisons;
-  adaptVerifiedData(raw);
-  return { parts, imported, contexts, held, accounting, promotionsRejected, raw };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

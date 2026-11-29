@@ -1,3 +1,17 @@
+import { calendarDay } from './domain.mjs';
+
+// Only the single-election view may compare polls with an unfinished count.
+export function interimCountElection(election) {
+  const interim = election?.result?.interim;
+  if (election?.phase !== 'pre_result' || !interim?.votes || !Number.isSafeInteger(interim.validVotes) || interim.validVotes <= 0
+    || !(election.result.countProgress?.reportedStations > 0) || calendarDay(election.result.countProgress.countUpdatedAt) === null) return null;
+  const candidates = election.candidates.filter(candidate => Number.isInteger(candidate.ballot_number));
+  if (candidates.some(candidate => !Number.isSafeInteger(interim.votes[candidate.id]) || interim.votes[candidate.id] < 0)) return null;
+  const comparison = { ...election, phase: 'counting', candidates,
+    result: { ...election.result, votes: interim.votes, validVotes: interim.validVotes, status: 'interim' } };
+  return candidates.length === Object.keys(interim.votes).length && officialResultSummary(comparison).complete ? comparison : null;
+}
+
 export function officialResultSummary(election) {
   const result=election?.result || {};
   const ids=(election?.candidates || []).map(c=>c.id);

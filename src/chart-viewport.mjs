@@ -14,6 +14,43 @@ export function initialViewport(model) {
   return null;
 }
 
+/** Compare two viewports within floating-point tolerance. */
+export function sameViewport(a, b) {
+  if (a === b) return true;
+  if (!a || !b || a.kind !== b.kind) return false;
+  const values = viewport => viewport.kind === 'ternary' ? viewport.min : [...viewport.x, ...viewport.y];
+  const left = values(a);
+  const right = values(b);
+  return Array.isArray(left) && Array.isArray(right) && left.length === right.length
+    && left.every((value, index) => Math.abs(value - right[index]) < 1e-9);
+}
+
+/** Expand an unmodified strip viewport to cover the playback model range without shrinking it. */
+export function fitPlaybackViewport(viewport, initial, customized = false) {
+  if (customized || viewport?.kind !== 'strip' || initial?.kind !== 'strip') return viewport;
+  const lower = Math.min(viewport.x[0], initial.x[0]);
+  const upper = Math.max(viewport.x[1], initial.x[1]);
+  if (lower === viewport.x[0] && upper === viewport.x[1]) return viewport;
+  return { ...viewport, x: [lower, upper] };
+}
+
+/** Resolve the next chart viewport state across scope changes and playback entry/updates. */
+export function resolveChartViewport(current, { scope, initial, playbackActive = false }) {
+  const nextPlayback = Boolean(playbackActive);
+  const previousRevision = current?.revision ?? 0;
+  if (!current || current.scope !== scope) {
+    return { scope, value: initial, applied: null, customized: false, playbackActive: nextPlayback, revision: previousRevision + 1 };
+  }
+  if (nextPlayback && !current.playbackActive) {
+    const value = initial ?? current.value;
+    const changed = !sameViewport(current.applied, value) || !sameViewport(current.value, value);
+    return { scope, value, applied: current.applied ?? null, customized: false, playbackActive: true, revision: previousRevision + (changed ? 1 : 0) };
+  }
+  const value = nextPlayback ? fitPlaybackViewport(current.value, initial, current.customized) : current.value;
+  const changed = !sameViewport(current.applied, value) || !sameViewport(current.value, value);
+  return { ...current, value, playbackActive: nextPlayback, revision: previousRevision + (changed ? 1 : 0) };
+}
+
 export function viewportLayout(layout, viewport) {
   if (viewport?.kind === 'ternary') return { ...layout, ternary: { ...layout.ternary, ...Object.fromEntries(AXES.map((axis, i) => [axis, { ...layout.ternary[axis], min: viewport.min[i] }])) } };
   if (viewport?.kind === 'strip') return { ...layout, xaxis: { ...layout.xaxis, range: [...viewport.x], autorange: false }, yaxis: { ...layout.yaxis, range: [...viewport.y], autorange: false } };

@@ -7,6 +7,9 @@ import { buildHistoricalImport, calculate, sourcesFor } from './import-historica
 import { summarizeParts } from './import-local-election-history.mjs';
 import { adaptVerifiedData } from './import-verified-data.mjs';
 import { institutionBrand } from '../src/publisher-brand.mjs';
+import { validateReviewedRecord } from './poll-publication.mjs';
+import { apply2026OfficialResults } from './2026-official-results.mjs';
+export { apply2026OfficialResults };
 
 const checkedAt = '2026-10-27';
 const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 16);
@@ -222,6 +225,9 @@ export function sameWave(left, right) {
 }
 
 function normalizeRecord(record, contest) {
+  if (record.closingEvidence && (!record.closingEvidence.locator?.trim() || !sourceUrls(record).has(record.closingEvidence.url))) {
+    throw new Error('Closing label has no matching source or locator: ' + record.auditId);
+  }
   if (!record.auditId || !record.brand?.trim() || !record.shares
     || !Object.keys(record.shares).length && !(record.productType === 'non_voting_question' && Object.keys(record.otherResponses ?? {}).length)) throw new Error(`Incomplete source record: ${record.auditId}`);
   if (record.evidenceTier === 'search_excerpt_only') throw new Error(`Search-only lead cannot become a data record: ${record.auditId}`);
@@ -237,12 +243,13 @@ function normalizeRecord(record, contest) {
     candidateSet: row.candidateSet ?? Object.keys(row.shares),
     verificationReview: { ...row.verificationReview,
       ...(row.calculationBlocker && !row.verificationReview?.calculationBlocker ? { calculationBlocker: row.calculationBlocker } : {}),
-      status: row.verificationReview?.status === 'conflict' ? 'conflict' : 'partial', checkedAt,
+      status: row.verificationReview?.status === 'conflict' ? 'conflict' : 'partial', checkedAt: row.updateCheckedAt ?? checkedAt,
       reason: row.verificationReview?.reason ?? '公開來源逐筆補錄；完整原始問卷及六核心獨立核實尚未全部完成。' },
   };
 }
 
 export function buildGapSupplement(parts, inputs, recoveries = []) {
+  const latestCheckedAt = inputs.map(input => input.checkedAt).filter(value => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '')).sort().at(-1) ?? checkedAt;
   const metadata = structuredClone(parts.find(part => part.part_type === 'metadata').data);
   const base = summarizeParts(metadata, structuredClone(parts.filter(part => part.part_type !== 'metadata')));
   const originalIds = new Set([...base.polls, ...base.historical_contexts, ...base.held_records].map(row => row.id));
@@ -332,6 +339,7 @@ export function buildGapSupplement(parts, inputs, recoveries = []) {
   }
   const raw = { ...result.raw, schema_version: metadata.schema_version, historical_contexts: [...base.historical_contexts.filter(row => !recoveryIds.has(row.id)), ...result.contexts],
     held_records: [...base.held_records.filter(row => !recoveryIds.has(row.id)), ...result.held] };
+  if (latestCheckedAt > raw.verified_at) raw.verified_at = latestCheckedAt;
   for (const context of result.contexts) {
     const source = records.find(row => row.auditId === context.auditId);
     if (source?.resolved && source.relatedRecordId) Object.assign(context, {
@@ -363,7 +371,7 @@ export function buildGapSupplement(parts, inputs, recoveries = []) {
     ...(recovered.some(record => record.auditId === row.auditId) ? { recovery: true } : {}) }))];
   if (dispositions.length !== allInputRecords.length + recoveries.length + correctionResult.moves.length || new Set(dispositions.map(row => row.auditId)).size !== dispositions.length) throw new Error('Incomplete supplement accounting');
   raw.methodology = structuredClone(base.methodology ?? metadata.methodology);
-  raw.scope.gap_supplement = { checked_at: checkedAt, source_records: allInputRecords.length, recovered_contexts: recoveries.length,
+  raw.scope.gap_supplement = { checked_at: latestCheckedAt, source_records: allInputRecords.length, recovered_contexts: recoveries.length,
     imported_polls: result.imported.length, added_contexts: result.contexts.length, held_records: result.held.length,
     existing_matches: accounting.length,
     corrections: correctionResult.corrections, moved_to_context: correctionResult.moves.map(row => row.publicRecordId),
@@ -393,13 +401,22 @@ const protectedReviewState = (row, isPoll) => Object.fromEntries([
 ].map(field => [field, row[field]]).concat([['calculationBlocker', row[isPoll ? 'verification_review' : 'verificationReview']?.calculationBlocker]]));
 
 // Review corrections use the final public snapshot as their baseline, after all legacy imports.
-// New records are materialized by buildGapSupplement; their publication review belongs to the update runner.
-export function applyReviewedUpdates(raw, updates) {
+// New ledger records are validated before materialization by buildReviewedGapSupplement.
+function validateReviewedCollections(updates) {
   if (!object(updates) || !Array.isArray(updates.collections)) throw new Error('Invalid reviewed-update collections');
+  const rootKeys = new Set(['version', 'checkedAt', 'collections']);
+  const collectionKeys = new Set(['sourceCollection', 'records', 'correctionCandidates', 'newContestProposals']);
+  if (Object.keys(updates).some(key => !rootKeys.has(key))) throw new Error('Unsupported reviewed-update field');
   for (const collection of updates.collections) {
     if (!object(collection) || collection.records != null && !Array.isArray(collection.records)
-      || collection.correctionCandidates != null && !Array.isArray(collection.correctionCandidates)) throw new Error('Invalid reviewed-update collection');
+      || collection.correctionCandidates != null && !Array.isArray(collection.correctionCandidates)
+      || collection.newContestProposals != null && !Array.isArray(collection.newContestProposals)) throw new Error('Invalid reviewed-update collection');
+    if (Object.keys(collection).some(key => !collectionKeys.has(key))) throw new Error('Unsupported reviewed-update collection field');
   }
+}
+
+export function applyReviewedUpdates(raw, updates) {
+  validateReviewedCollections(updates);
   const candidates = updates.collections.flatMap(collection => collection.correctionCandidates ?? []);
   const newRecords = updates.collections.reduce((sum, collection) => sum + (collection.records?.length ?? 0), 0);
   const next = structuredClone(raw);
@@ -480,22 +497,40 @@ export function applyReviewedUpdates(raw, updates) {
   return { raw: next, corrections };
 }
 
+export function buildReviewedGapSupplement(parts, input, updates, now = new Date()) {
+  validateReviewedCollections(updates);
+  const newInputs = [];
+  for (const collection of updates.collections) {
+    if (!object(collection) || collection.records != null && !Array.isArray(collection.records)) {
+      throw new Error('Invalid reviewed-update collection');
+    }
+    for (const record of collection.records ?? []) validateReviewedRecord(record, now);
+    if (collection.records?.length) newInputs.push({ sourceCollection: collection.sourceCollection,
+      records: collection.records, newContestProposals: collection.newContestProposals, correctionCandidates: [] });
+  }
+  const result = buildGapSupplement(parts, [...input.collections, ...newInputs], input.recoveries);
+  const reviewed = applyReviewedUpdates(result.raw, updates);
+  const finalReview = input.finalReviews ? applyReviewedUpdates(reviewed.raw, input.finalReviews) : { raw: reviewed.raw, corrections: [] };
+  const raw = input.officialResults ? apply2026OfficialResults(finalReview.raw, input.officialResults) : finalReview.raw;
+  return { ...result, raw, reviewedCorrections: [...reviewed.corrections, ...finalReview.corrections] };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const files = (await readdir('source-data/parts')).filter(name => /^\d{2}\.json$/.test(name)).sort();
   const parts = await Promise.all(files.map(async name => JSON.parse(await readFile(`source-data/parts/${name}`, 'utf8'))));
   const input = JSON.parse(await readFile('source-data/poll-gap-supplement-20261027.json', 'utf8'));
+  const recent = JSON.parse(await readFile('source-data/poll-update-20261105.json', 'utf8'));
+  const final = JSON.parse(await readFile('source-data/poll-update-20261129.json', 'utf8'));
   let updates = { version: 1, collections: [] };
   try { updates = JSON.parse(await readFile('source-data/poll-update-reviews.json', 'utf8')); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
-  const newInputs = updates.collections.filter(collection => collection.records?.length)
-    .map(collection => ({ ...collection, correctionCandidates: [] }));
-  const result = buildGapSupplement(parts, [...input.collections, ...newInputs], input.recoveries);
-  const reviewed = applyReviewedUpdates(result.raw, updates);
-  result.raw = reviewed.raw;
+  const officialResults = JSON.parse(await readFile('source-data/2026-official-results.json', 'utf8'));
+  const result = buildReviewedGapSupplement(parts, { ...input, officialResults, finalReviews: final.reviews,
+    collections: [...input.collections, ...recent.collections, ...final.collections] }, updates);
   await mkdir('report/poll-gap-audit-20261027', { recursive: true });
   await writeDataFile('source-data/audited-source.json', JSON.stringify(result.raw, null, 2) + '\n');
   await writeDataFile('report/poll-gap-audit-20261027/accounting.json', JSON.stringify({ recoveredIds: result.recoveredIds, records: result.accounting,
     scope: result.raw.scope.gap_supplement, reviewedUpdates: result.raw.scope.poll_update_reviews ?? null }, null, 2) + '\n');
   console.log(JSON.stringify({ elections: result.raw.contests.length, polls: result.raw.polls.length, imported: result.imported.length,
-    contexts: result.contexts.length, recovered: result.recoveredIds.length, reviewedCorrections: reviewed.corrections.length }));
+    contexts: result.contexts.length, recovered: result.recoveredIds.length, reviewedCorrections: result.reviewedCorrections.length }));
 }
