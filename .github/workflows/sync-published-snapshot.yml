@@ -88,7 +88,7 @@ jobs:
               path = PurePosixPath(name)
               if not name or '\\' in name or '\x00' in name or path.is_absolute() or str(path) != name or any(p in {'.', '..'} for p in name.split('/')):
                   return False
-              return (name in root_files or name in {'scripts/' + item for item in scripts}
+              return (name == 'public/og-default.png' or name in root_files or name in {'scripts/' + item for item in scripts}
                   or name in {'source-data/' + item for item in sources} or name in required_data
                   or any(re.fullmatch(pattern, name) for pattern in patterns))
 

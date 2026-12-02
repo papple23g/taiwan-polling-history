@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repository": "papple23g/taiwan-polling-history",
   "url": "https://taiwan-election-liubowen.papple23g.com/repository-snapshot.tar.xz",
-  "sha256": "6de2bf287845a1b4570632f23eb74e65cb55f34d5602cd16ce83c040abcef9c8",
-  "bytes": 18232376,
+  "sha256": "a8a2f5699777743afe63b612c85d95415d13be7d4ee71da66a3ef98a0226aa15",
+  "bytes": 18283872,
   "dataRevision": "8150ba9b5446acc64c78b633bd73fbd97f4cddca4ac25987a36f33c060b30a8f",
   "files": [
     {
@@ -23,13 +23,13 @@
     },
     {
       "path": ".github/workflows/sync-published-snapshot.yml",
-      "sha256": "62005ca6782fc685da1ad73fad823102eadb51e6df7bd34e0bf66b690f574b97",
-      "bytes": 10589
+      "sha256": "672ee7128d38b32d8bb9852ac794c9500a7580de806bf9736ed3ca07d317e56c",
+      "bytes": 10624
     },
     {
       "path": ".gitignore",
-      "sha256": "c7101e0a0df7eae9e0bd6a8ed571b22db947f5cd594c833545fc02f271687469",
-      "bytes": 14198
+      "sha256": "e1ef13e0505595760fda496d583128bb1a728deafa07bef1ff0713257634d4b9",
+      "bytes": 14222
     },
     {
       "path": ".openai/hosting.json",
@@ -63,8 +63,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "a704025fdff98f2011c11f97ec6ffeac92eff6132b46ed9e0f621f95725c1c03",
-      "bytes": 791
+      "sha256": "9cc6230f332778305c7c4c6e856239f1ba45fef1a877fa24cacdb5517f20b12d",
+      "bytes": 1121
     },
     {
       "path": "package-lock.json",
@@ -1222,6 +1222,11 @@
       "bytes": 52485475
     },
     {
+      "path": "public/og-default.png",
+      "sha256": "44dfac97f573b0eeaf99da31f51968f555bd1a244f1adc472d9f075a4940aacc",
+      "bytes": 49164
+    },
+    {
       "path": "requirements-update.txt",
       "sha256": "3383724d93573a0148de12e9ee7ae443a509549a07bdf9136bca30d51f3ffb44",
       "bytes": 69
@@ -1258,8 +1263,8 @@
     },
     {
       "path": "scripts/check-public-bundle.mjs",
-      "sha256": "47e427e81e0701e8e239880ac8d3ec8903135bb2d24b5d2259f1198296b840ac",
-      "bytes": 6281
+      "sha256": "a652cda92724d9b1e99c57945c127045bbe8e8ff3bec51b4b0ac41b97857d730",
+      "bytes": 7838
     },
     {
       "path": "scripts/collect-2026-index.mjs",
@@ -1288,8 +1293,8 @@
     },
     {
       "path": "scripts/generate-search-assets.mjs",
-      "sha256": "cc84e344432a47e5d8fcd27cafaf93fb4454dbec9aa5faac847ca46eb826d7af",
-      "bytes": 2609
+      "sha256": "f46f887cb757b12773e2946503d46786fd3fb76954d528d16fa15138bf87179d",
+      "bytes": 8361
     },
     {
       "path": "scripts/import-2026-polls.mjs",
@@ -1563,8 +1568,8 @@
     },
     {
       "path": "src/App.jsx",
-      "sha256": "128b449f1fc9b8ec97661986952c7e73cc37a93845436f66a7de2ca2a7fb8b97",
-      "bytes": 40551
+      "sha256": "3df6ed3be0c7bcc183c6c3cd97b9727210e2bd568b8b0ac130e6cb2434dbf4e8",
+      "bytes": 40149
     },
     {
       "path": "src/CandidateAvatar.jsx",
@@ -1603,8 +1608,8 @@
     },
     {
       "path": "src/ElectionNavigation.jsx",
-      "sha256": "87aa593333f39c4e28c7e89912eb74bc91b18de19032699742b08ff689857e26",
-      "bytes": 2650
+      "sha256": "76804b79b0d44926f3ae54155bc7f71ec6b556c48cf0744a247c290f54c73dfb",
+      "bytes": 2656
     },
     {
       "path": "src/ErrorDirection.jsx",
@@ -1798,13 +1803,13 @@
     },
     {
       "path": "src/seo-metadata.mjs",
-      "sha256": "69135bcc83f460835d97ff8ea36bb6c2007080c45be18f9759c80484f7a9e630",
-      "bytes": 3885
+      "sha256": "5f48641bb421ae4e3a6da9e9705d0404a1612e87db61aba6b58c791931ccfd59",
+      "bytes": 12035
     },
     {
       "path": "src/styles.css",
-      "sha256": "24c24df0ba366bfac14ca7e285906a0ce6c33dd3bfe0d1a0d649b06adf8b045a",
-      "bytes": 75018
+      "sha256": "2b1dda0e4ef0602ed3271958a5808611bc8d6816ec7fcb91682de397b667c1a4",
+      "bytes": 75098
     },
     {
       "path": "src/ui.jsx",
