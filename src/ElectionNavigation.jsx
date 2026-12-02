@@ -29,8 +29,8 @@ export function ElectionNavigation({ elections, electionId, active, expandedYear
           onClick={() => onToggleYear(item.year)}>
           <CaretRight size={14} aria-hidden="true" /><span className={'election-year-label' + (beforeCounting ? ' pre-result' : '')}><span className="election-year-name">{yearLabel}</span>{beforeCounting && <span className="election-year-status">（選前）</span>}</span><small>{item.elections.length}場</small>
         </button>
-        <div className="election-year-items" id={id} hidden={!expanded}>
-          {expanded && item.elections.map(election => electionLink(election))}
+        <div className="election-year-items" id={id} hidden={!expanded} inert={!expanded}>
+          {item.elections.map(election => electionLink(election))}
         </div>
       </div>;
     })}

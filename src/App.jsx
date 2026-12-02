@@ -26,7 +26,7 @@ import { interimCountElection, officialResultSummary } from './result-model.mjs'
 import { GitHubLinks } from './GitHubLinks.jsx';
 import { SiteFooter } from './SiteInformation.jsx';
 import { playbackScrollDelta, workspaceNeedsFlow } from './panel-layout.mjs';
-import { electionPath, pageMetadata } from './seo-metadata.mjs';
+import { electionPath, formatCategoryCounts, pageMetadata, summarizePollRecords, updatePageMetadata } from './seo-metadata.mjs';
 
 const EMPTY = { version: '—', updatedAt: '—', elections: [], institutions: [], polls: [], corrections: [] };
 const NO_ROWS = [];
@@ -130,23 +130,11 @@ export function App() {
   }, [mobileNav, information, inspectorOpen, mode]);
 
   const election = data.elections.find(e => e.id === electionId);
+  const pollSummary = useMemo(() => summarizePollRecords(data.polls), [data.polls]);
   useEffect(() => {
-    if (phase !== 'ready') return;
-    const metadata = pageMetadata(mode, election);
-    document.title = metadata.title;
-    const description = document.querySelector('meta[name="description"]');
-    if (description) description.setAttribute('content', metadata.description);
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.rel = 'canonical';
-      document.head.append(canonical);
-    }
-    canonical.href = metadata.canonical;
-    for (const [key, value] of Object.entries({ title: metadata.title, description: metadata.description, url: metadata.canonical })) {
-      document.querySelector(`meta[property="og:${key}"]`)?.setAttribute('content', value);
-    }
-  }, [phase, mode, election]);
+    if (phase !== 'ready' || (mode === 'single' && !election)) return;
+    updatePageMetadata(document, pageMetadata(mode, election, data.polls));
+  }, [phase, mode, election, data.polls]);
   const preResult = election?.phase === 'pre_result';
   const latestTaipei = election?.id === '2022-taipei'
     ? data.elections.filter(item => item.region === election.region && item.year > election.year && item.result?.countProgress)
@@ -366,17 +354,17 @@ export function App() {
       event.preventDefault();
       handleMode('direction');
     }}><ChartBar size={19} />誤差方向</a><button onClick={() => openInformation('method')}><BookOpen size={19} />方法與來源</button><button onClick={() => openInformation('version')}><ClockCounterClockwise size={19} />版本與更正</button></div>
-    <p className="sidebar-footnote">收錄 {data.polls.length} 筆民調<br />不代表完整民調資料庫</p>
+    <p className="sidebar-footnote">收錄 {pollSummary.total > 0 ? formatCategoryCounts(pollSummary) : '0 筆民調'}<br />不代表完整民調資料庫</p>
   </>;
 
   return <>
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>跳至主要內容</a>
-    <header className="app-header"><div className="brand"><button ref={menuRef} className="icon-button navigation-toggle" aria-label={(isMobile ? mobileNav : desktopNavOpen) ? '收合選舉導覽' : '展開選舉導覽'} title="展開／收合選舉導覽" aria-expanded={isMobile ? mobileNav : desktopNavOpen} aria-controls={isMobile ? 'mobile-election-navigation' : 'election-navigation'} onClick={toggleNavigation}><List size={23} /></button><h1>台灣選情劉伯溫</h1><p>台灣民調資料與歷史準確度</p></div><GitHubLinks /></header>
+    <header className="app-header"><div className="brand"><button ref={menuRef} className="icon-button navigation-toggle" aria-label={(isMobile ? mobileNav : desktopNavOpen) ? '收合選舉導覽' : '展開選舉導覽'} title="展開／收合選舉導覽" aria-expanded={isMobile ? mobileNav : desktopNavOpen} aria-controls={isMobile ? 'mobile-election-navigation' : 'election-navigation'} onClick={toggleNavigation}><List size={23} /></button><strong className="brand-name">台灣選情劉伯溫</strong><p>台灣民調資料與歷史準確度</p></div><GitHubLinks /></header>
     <div className={['app-shell', !navigationVisible ? 'navigation-collapsed' : '', mode === 'comparison' ? 'comparison-mode' : ''].join(' ')}>
       <aside id="election-navigation" className="sidebar" aria-label="選舉導覽" hidden={!navigationVisible}>{nav}</aside>
       {mobileNav && <dialog ref={mobileDialogRef} className="mobile-nav-overlay" aria-label="選舉導覽選單" onCancel={event => { event.preventDefault(); closeNav(); }} onClick={event => { if (event.target === event.currentTarget) closeNav(); }}><aside id="mobile-election-navigation" ref={navRef} className="mobile-nav" onKeyDown={navKeyDown}><div className="mobile-nav-heading"><strong>台灣選情劉伯溫</strong><IconButton label="關閉選舉導覽" onClick={closeNav}><X size={22} /></IconButton></div>{nav}</aside></dialog>}
       <main ref={workspace} id="main-content" className={['main-content', mode === 'single' && phase === 'ready' ? 'single-workspace' : '', workspaceFlow ? 'workspace-flow' : 'workspace-columns', playback.active ? 'playback-mode' : ''].join(' ')} tabIndex="-1">
-        <div className="workspace-top"><div><h2>{mode === 'single' ? shortTitle(election) : mode === 'direction' ? '誤差方向' : '跨場比較'}</h2>
+        <div className="workspace-top"><div><h1>{mode === 'single' ? shortTitle(election) : mode === 'direction' ? '誤差方向' : '跨場比較'}</h1>
           {phase === 'ready' && mode === 'single' && <CountProgress result={election?.result} interim={Boolean(interimElection)} concealed={hideResult} />}
         </div>
           {mode === 'single' && latestTaipei && !playback.active && <a className="text-link latest-election-link" href={electionPath(latestTaipei.id)} onClick={event => {

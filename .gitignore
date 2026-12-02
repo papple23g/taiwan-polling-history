@@ -269,6 +269,7 @@
 !/public/data/elections/2026-zhubei.json
 !/public/data/verified-source.json
 !/public/data/verified.json
+!/public/og-default.png
 !/requirements-update.txt
 !/scripts/2026-election-config.mjs
 !/scripts/2026-official-results.mjs

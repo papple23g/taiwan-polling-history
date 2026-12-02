@@ -54,7 +54,7 @@ select { max-width: 100%; min-height: 36px; border: 1px solid var(--control-bord
 /* The navigation can collapse without changing the chart instance. */
 .app-header { position: relative; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; height: var(--header-height); padding: 0 23px; border-bottom: 1px solid var(--border); background: #fff; }
 .brand { display: flex; align-items: center; gap: 26px; min-width: 0; }
-.brand h1 { color: #0e1b3d; font-size: 30px; font-weight: 750; line-height: 1.25; letter-spacing: .5px; white-space: nowrap; }
+.brand .brand-name { color: #0e1b3d; font-size: 30px; font-weight: 750; line-height: 1.25; letter-spacing: .5px; white-space: nowrap; }
 .brand p { color: #576b91; font-size: 17px; letter-spacing: .4px; white-space: nowrap; }
 .header-links { display: flex; align-items: center; flex: 0 0 auto; gap: 8px; white-space: nowrap; }
 .header-links > a { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 6px 10px; border-radius: 5px; color: #49668f; font-size: 13px; text-decoration: none; }
@@ -89,8 +89,9 @@ select { max-width: 100%; min-height: 36px; border: 1px solid var(--control-bord
 .sidebar-empty { padding: 10px 22px; color: var(--muted); font-size: 12px; line-height: 1.8; }
 .main-content { min-width: 0; min-height: 0; padding: 24px 22px 0; overflow-x: hidden; overflow-y: auto; background: #f9fbfe; scrollbar-width: thin; scrollbar-color: #b8c7dc transparent; }
 .workspace-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; min-width: 0; margin-bottom: 14px; }
+.search-summary { height: 100%; }
 .workspace-top > div:first-child { min-width: 0; }
-.workspace-top h2 { margin: 13px 0 6px; color: #101e42; font-size: 32px; font-weight: 700; line-height: 1.3; letter-spacing: -.3px; overflow-wrap: anywhere; }
+.workspace-top h1 { margin: 13px 0 6px; color: #101e42; font-size: 32px; font-weight: 700; line-height: 1.3; letter-spacing: -.3px; overflow-wrap: anywhere; }
 .display-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-height: 72px; margin-bottom: 14px; padding: 13px 18px; border: 1px solid var(--border); border-radius: 6px; background: #f3f6fb; }
 .ratio-options { display: flex; align-items: center; gap: 0; margin: 0; padding: 0; border: 0; }
 .ratio-options legend { float: left; width: auto; margin: 0 20px 0 0; padding: 9px 0; color: #354665; font-size: 14px; font-weight: 500; }
@@ -183,7 +184,7 @@ select { max-width: 100%; min-height: 36px; border: 1px solid var(--control-bord
 .single-workspace { display: flex; flex-direction: column; padding: 12px 18px 0; overflow: hidden; }
 .single-workspace > * { flex-shrink: 0; }
 .single-workspace .workspace-top { gap: 10px; margin-bottom: 8px; }
-.single-workspace .workspace-top h2 { margin: 3px 0 2px; font-size: 26px; line-height: 1.25; }
+.single-workspace .workspace-top h1 { margin: 3px 0 2px; font-size: 26px; line-height: 1.25; }
 .latest-election-link { min-height: 44px; }
 .count-progress p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 13px; line-height: 1.6; color: #485b76; font-variant-numeric: tabular-nums; }
 .count-progress strong { color: var(--ink); }
@@ -624,9 +625,9 @@ select { max-width: 100%; min-height: 36px; border: 1px solid var(--control-bord
 }
 @media (max-width: 1100px) {
   .app-header { gap: 12px; }
-  .brand h1 { font-size: 27px; }
+  .brand .brand-name { font-size: 27px; }
   .brand p { font-size: 14px; }
-  .workspace-top h2 { font-size: 30px; }
+  .workspace-top h1 { font-size: 30px; }
   .main-content { padding-inline: 22px; }
   .display-toolbar { column-gap: 6px; }
 }
@@ -646,7 +647,7 @@ select { max-width: 100%; min-height: 36px; border: 1px solid var(--control-bord
   .app-header { position: sticky; top: 0; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); }
   .app-header { gap: 6px; }
   .brand { gap: 6px; }
-  .brand h1 { font-size: 22px; letter-spacing: .3px; }
+  .brand .brand-name { font-size: 22px; letter-spacing: .3px; }
   .brand p, .github-label { display: none; }
   .header-links { gap: 3px; }
   .header-links > a { gap: 4px; padding-inline: 6px; font-size: 12px; }
@@ -656,10 +657,10 @@ select { max-width: 100%; min-height: 36px; border: 1px solid var(--control-bord
   .main-content, .single-workspace.workspace-flow { overflow: visible; }
   .main-content { padding: 18px max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); }
   .workspace-top { flex-wrap: wrap; gap: 14px; margin-bottom: 13px; }
-  .workspace-top h2 { margin-top: 8px; font-size: 28px; }
+  .workspace-top h1 { margin-top: 8px; font-size: 28px; }
   .single-workspace { padding-top: 18px; }
   .single-workspace .workspace-top { gap: 14px; margin-bottom: 13px; }
-  .single-workspace .workspace-top h2 { margin-top: 8px; font-size: 28px; }
+  .single-workspace .workspace-top h1 { margin-top: 8px; font-size: 28px; }
   .display-toolbar { align-items: center; gap: 7px; margin-bottom: 14px; padding: 11px 12px; }
   .ratio-options { flex: 1 1 240px; flex-wrap: wrap; row-gap: 7px; }
   .ratio-options legend { float: none; width: 100%; margin: 0; padding: 0; font-size: 13px; }
@@ -752,15 +753,15 @@ select { max-width: 100%; min-height: 36px; border: 1px solid var(--control-bord
 }
 /* Below 375px the title and both links no longer fit; the issue link keeps its icon and accessible name. */
 @media (max-width: 374px) {
-  .app-header .brand h1 { font-size: 18px; letter-spacing: 0; }
+  .app-header .brand .brand-name { font-size: 18px; letter-spacing: 0; }
   .header-links { gap: 2px; }
   .header-links > a { gap: 4px; padding-inline: 4px; }
   .header-links .issues-label { display: none; }
 }
 @media (max-width: 380px) {
   .main-content { padding-inline: 12px; }
-  .brand h1 { font-size: 20px; }
-  .workspace-top h2 { font-size: 26px; }
+  .brand .brand-name { font-size: 20px; }
+  .workspace-top h1 { font-size: 26px; }
   .ratio-options { flex-basis: 100%; }
   .ratio-options label { padding-inline: 8px; }
   .display-toolbar > .help-button:first-of-type { margin-left: auto; }
